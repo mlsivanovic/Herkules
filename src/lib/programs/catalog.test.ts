@@ -13,6 +13,7 @@ import { buildProgramRows, buildProgramUpgrade, isCanonicalRecipe } from './reci
 import { STREET_SOURCE_KEY, STREET_TEMPLATES } from './street3day'
 import { HOME2_SOURCE_KEY, HOME2_TEMPLATES } from './home2day'
 import { HOME_TEMPLATES } from './home3day'
+import { UPPER_LOWER_SOURCE_KEY } from './upperLower4day'
 
 const GYM_ONLY = new Set<string>([
   SYS.barbellBackSquat,
@@ -40,11 +41,12 @@ const GYM_ONLY = new Set<string>([
 ])
 
 describe('starter catalog', () => {
-  it('lists eight unique programs including Hybrid, Street and Home 2-day', () => {
-    expect(STARTER_PROGRAMS).toHaveLength(8)
+  it('lists nine unique programs including Hybrid, Upper / Lower, Street and Home 2-day', () => {
+    expect(STARTER_PROGRAMS).toHaveLength(9)
     const keys = STARTER_PROGRAMS.map((row) => row.sourceKey)
-    expect(new Set(keys).size).toBe(8)
+    expect(new Set(keys).size).toBe(9)
     expect(keys).toContain(HYBRID_SOURCE_KEY)
+    expect(keys).toContain(UPPER_LOWER_SOURCE_KEY)
     expect(keys).toContain(STREET_SOURCE_KEY)
     expect(keys).toContain(HOME2_SOURCE_KEY)
     expect(starterBySourceKey('missing')).toBeNull()

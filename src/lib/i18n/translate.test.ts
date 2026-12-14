@@ -28,6 +28,8 @@ describe('t', () => {
     expect(t('starters.street.name', undefined, 'sr')).toBe('Street 3 dana')
     expect(t('starters.home2.name', undefined, 'en')).toBe('Home 2-day')
     expect(t('starters.home2.name', undefined, 'sr')).toBe('Kuća 2 dana')
+    expect(t('starters.upperLower.name', undefined, 'en')).toBe('Upper / Lower 4-day')
+    expect(t('starters.upperLower.name', undefined, 'sr')).toBe('Upper / Lower 4 dana')
     expect(t('starters.equipmentHomeBar', undefined, 'en')).toBe('Home · bar · TRX')
     expect(t('starters.add', undefined, 'en')).toBe('Add plan')
     expect(t('starters.view', undefined, 'en')).toBe('View plan')

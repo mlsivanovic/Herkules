@@ -330,6 +330,11 @@ export const sr: Messages = {
       blurb:
         'Zdravlje, snaga, funkcija i rad na tetivama. Četiri dana (A–D): čučanj, trap bar, dips, TRX. ~65–80 min, uglavnom RPE 7–8.',
     },
+    upperLower: {
+      name: 'Upper / Lower 4 dana',
+      blurb:
+        'Balansirani gore/dole za snagu i hipertrofiju (2× nedeljno po mišiću). Pogodan za uzastopne dane, priprema tetive lakta, Bayesian Cable Curl i EZ-Bar Skull Crusher. ~45–60 min.',
+    },
     foundations: {
       name: 'Osnove 3 dana',
       blurb:

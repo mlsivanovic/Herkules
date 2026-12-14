@@ -20,9 +20,17 @@ import {
 import { LONGEVITY_PLAN_NAME, LONGEVITY_PLAN_NOTES, LONGEVITY_SOURCE_KEY, LONGEVITY_SOURCE_VERSION, LONGEVITY_TEMPLATES } from './longevity3day'
 import { templatesBySlot, type DaySlot, type ProgramTemplate } from './recipe'
 import { STREET_PLAN_NAME, STREET_PLAN_NOTES, STREET_SOURCE_KEY, STREET_SOURCE_VERSION, STREET_TEMPLATES } from './street3day'
+import {
+  UPPER_LOWER_PLAN_NAME,
+  UPPER_LOWER_PLAN_NOTES,
+  UPPER_LOWER_SOURCE_KEY,
+  UPPER_LOWER_SOURCE_VERSION,
+  UPPER_LOWER_TEMPLATES,
+} from './upperLower4day'
 
 export type StarterCopyKey =
   | 'hybrid'
+  | 'upperLower'
   | 'foundations'
   | 'home'
   | 'home2'
@@ -56,6 +64,17 @@ export const STARTER_PROGRAMS: StarterProgram[] = [
     durationMin: 65,
     durationMax: 80,
     templates: HYBRID_TEMPLATES,
+  },
+  {
+    sourceKey: UPPER_LOWER_SOURCE_KEY,
+    sourceVersion: UPPER_LOWER_SOURCE_VERSION,
+    copyKey: 'upperLower',
+    planName: UPPER_LOWER_PLAN_NAME,
+    planNotes: UPPER_LOWER_PLAN_NOTES,
+    equipment: 'gym',
+    durationMin: 45,
+    durationMax: 60,
+    templates: UPPER_LOWER_TEMPLATES,
   },
   {
     sourceKey: FOUNDATIONS_SOURCE_KEY,

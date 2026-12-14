@@ -329,6 +329,11 @@ export const en = {
       blurb:
         'Health, strength, function, and tendon work. Four days (A–D): back squat, trap bar, dips, TRX. ~65–80 min, mostly RPE 7–8.',
     },
+    upperLower: {
+      name: 'Upper / Lower 4-day',
+      blurb:
+        'Balanced strength & hypertrophy upper/lower (2×/week per muscle). Back-to-back friendly, elbow-tendon prep, Bayesian Cable Curl, and EZ-Bar Skull Crusher. ~45–60 min.',
+    },
     foundations: {
       name: 'Foundations 3-day',
       blurb:

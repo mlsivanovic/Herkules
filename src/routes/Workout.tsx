@@ -1,4 +1,8 @@
-import { WorkoutHeartRate } from '../components/WorkoutHeartRate'
+import {
+  WorkoutHeartRateBar,
+  WorkoutHeartRateButton,
+} from '../components/WorkoutHeartRate'
+import { useWorkoutHeartRate } from '../lib/useWorkoutHeartRate'
 // Active workout screen: elapsed timer, previous values, set logging for all
 // measurement types, automatic rest timer, RPE, notes, reorder/swap/remove,
 // finish (works fully offline — everything lands in IndexedDB + outbox).
@@ -8,6 +12,8 @@ import { useStore } from '../lib/store'
 import { attachWatchHeartRate } from '../lib/attachWatchHeartRate'
 import { flushNativeHeartRate } from '../lib/flushHeartRate'
 import { isNativeApp, stopHeartRateDevice } from '../lib/herkulesHealth'
+import { pushBackStep } from '../lib/androidBack'
+import { useKeepFocusedVisible } from '../lib/keyboardScroll'
 import type { SessionDoc } from '../types/db'
 import { formatDuration } from '../lib/units'
 import { BottomSheet, EmptyState, Loader, Modal } from '../components/ui'
@@ -19,18 +25,19 @@ import { IntervalTimerDock, IntervalTimerModal } from '../components/IntervalTim
 import { progressionSuggestions } from '../lib/prescription'
 import {
   IconChevronLeft,
+  IconMore,
   IconPlay,
   IconPlus,
   IconSun,
   IconTimer,
   IconTrash,
 } from '../components/Icons'
-import { useRestTimer } from '../lib/restTimer'
+import { restTimerEnabled, useRestTimer } from '../lib/restTimer'
 import { useIntervalTimer } from '../lib/intervalTimer'
 import { useScreenWakeLock } from '../lib/wakeLock'
 import { templatesGroupedByPlan } from '../lib/programs/catalog'
 import { workoutSequenceSuggestion } from '../lib/programs/plans'
-import { useT } from '../lib/i18n'
+import { displaySessionName, useT } from '../lib/i18n'
 import { capabilitiesFor, startableProgrammingForAccount } from '../lib/capabilities'
 import './workout.css'
 
@@ -53,9 +60,12 @@ export function Workout() {
   const [swapTarget, setSwapTarget] = useState<string | null>(null)
   const [finishOpen, setFinishOpen] = useState(false)
   const [discardOpen, setDiscardOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
   const [finishBusy, setFinishBusy] = useState(false)
   const [finishError, setFinishError] = useState<string | null>(null)
   const [startError, setStartError] = useState<string | null>(null)
+  const restEnabled = restTimerEnabled()
   const {
     remaining: restRemaining,
     start: startRest,
@@ -68,13 +78,17 @@ export function Workout() {
 
   const caps = capabilitiesFor(store.profile)
   const active = store.sessions.find((s) => s.status === 'in_progress') ?? null
+  const hr = useWorkoutHeartRate(active?.id ?? '')
   const [wakeLockEnabled, setWakeLockEnabled] = useState(true)
   const { isLocked: wakeLocked, isSupported: wakeLockSupported } = useScreenWakeLock(
     wakeLockEnabled && active !== null,
   )
   const startingRef = useRef(false)
   const [focusToken, setFocusToken] = useState(0)
+  const pageRef = useRef<HTMLDivElement>(null)
+  const headerRef = useRef<HTMLElement>(null)
   const dockRef = useRef<HTMLDivElement>(null)
+  const isKeyboardEditing = useKeepFocusedVisible(pageRef, headerRef, dockRef)
   const intervalBlock = active?.session_blocks?.find((block) => block.format === 'interval') ?? null
   const progress = active ? sessionFlowProgress(active) : null
 
@@ -86,8 +100,44 @@ export function Workout() {
   }, [store.ready, hasActive])
 
   useEffect(() => {
-    if (intervalTimer.active && restRemaining !== null) skipRest()
-  }, [intervalTimer.active, restRemaining, skipRest])
+    if ((!restEnabled || intervalTimer.active) && restRemaining !== null) skipRest()
+  }, [restEnabled, intervalTimer.active, restRemaining, skipRest])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    return pushBackStep(() => setMenuOpen(false))
+  }, [menuOpen])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    function close(event: PointerEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false)
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', close)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen])
+
+  useEffect(() => {
+    const node = headerRef.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const apply = () => {
+      document.documentElement.style.setProperty('--workout-header-h', `${node.offsetHeight}px`)
+    }
+    apply()
+    const observer = new ResizeObserver(apply)
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      document.documentElement.style.removeProperty('--workout-header-h')
+    }
+  }, [active?.id, hr.status, hr.message, hr.devices.length])
 
   useEffect(() => {
     const node = dockRef.current
@@ -100,9 +150,9 @@ export function Workout() {
     observer.observe(node)
     return () => {
       observer.disconnect()
-      document.documentElement.style.setProperty('--workout-dock-h', '0px')
+      document.documentElement.style.removeProperty('--workout-dock-h')
     }
-  }, [restRemaining, intervalTimer.active, active?.id])
+  }, [restEnabled, restRemaining, intervalTimer.active, active?.id])
 
   useEffect(() => {
     if (!startState || startingRef.current) return
@@ -142,24 +192,45 @@ export function Workout() {
   const workTotal = progress?.workTotal ?? 0
   const finishReady = workTotal > 0 && workDone >= workTotal
 
+  const activeTitle = displaySessionName(active.name)
+
   return (
-    <div className="workout-page">
-      <header className="workout-header">
+    <div ref={pageRef} className={`workout-page${isKeyboardEditing ? ' is-keyboard-editing' : ''}`}>
+      <header ref={headerRef} className="workout-header">
         <div className="workout-header__bar">
           <button type="button" className="btn btn--icon btn--ghost" aria-label={t('workout.back')} onClick={() => void navigate('/')}>
             <IconChevronLeft width={22} height={22} />
           </button>
-          <h1 className="workout-title">{active.name}</h1>
+          <h1 className="workout-title">{activeTitle}</h1>
           <div className="workout-header__end">
-            <button
-              type="button"
-              className="btn btn--icon btn--danger workout-discard"
-              aria-label={t('workout.discard')}
-              title={t('workout.discard')}
-              onClick={() => setDiscardOpen(true)}
-            >
-              <IconTrash width={22} height={22} />
-            </button>
+            <div className="workout-menu" ref={menuRef}>
+              <button
+                type="button"
+                className="btn btn--icon btn--ghost"
+                aria-label={t('workout.menu')}
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                <IconMore width={20} height={20} />
+              </button>
+              {menuOpen ? (
+                <div className="workout-menu__panel" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="workout-menu__item workout-menu__item--danger"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      setDiscardOpen(true)
+                    }}
+                  >
+                    <IconTrash width={18} height={18} />
+                    {t('workout.discard')}
+                  </button>
+                </div>
+              ) : null}
+            </div>
             <button
               type="button"
               className={`btn workout-finish${finishReady ? ' btn--primary' : ''}`}
@@ -183,6 +254,7 @@ export function Workout() {
             </span>
           </div>
           <div className="workout-header__tools">
+            <WorkoutHeartRateButton hr={hr} />
             {wakeLockSupported ? (
               <button
                 type="button"
@@ -204,14 +276,14 @@ export function Workout() {
             >
               <IconTimer width={26} height={26} />
             </button>
-            {caps.canRestructureWorkout ? (
+            {caps.canRestructureWorkout && active.session_exercises.length > 0 ? (
               <button type="button" className="btn workout-header__add" onClick={() => setPickerMode('add')}>
                 <IconPlus width={18} height={18} /> {t('workout.addExercise')}
               </button>
             ) : null}
           </div>
         </div>
-        <WorkoutHeartRate key={active.id} sessionId={active.id} />
+        <WorkoutHeartRateBar hr={hr} />
       </header>
 
       {active.session_exercises.length === 0 ? (
@@ -232,7 +304,7 @@ export function Workout() {
           intervalActive={intervalTimer.active}
           defaultRestSeconds={store.profile?.default_rest_seconds ?? 90}
           onRest={(seconds, sourceId) => {
-            if (!intervalTimer.active) startRest(seconds, { sourceId, manual: false })
+            if (restEnabled && !intervalTimer.active) startRest(seconds, { sourceId, manual: false })
           }}
           onCancelRestSource={cancelRestSource}
           onSwap={(exerciseId) => setSwapTarget(exerciseId)}
@@ -249,7 +321,7 @@ export function Workout() {
             onResume={intervalTimer.resume}
             onSkipPhase={intervalTimer.skipPhase}
           />
-        ) : restRemaining !== null ? (
+        ) : restEnabled && restRemaining !== null ? (
           <RestChip
             remaining={restRemaining}
             onAdd15={() => addRestSeconds(15)}
@@ -299,7 +371,7 @@ export function Workout() {
 
       {discardOpen ? (
         <Modal title={t('workout.discardTitle')} onClose={() => setDiscardOpen(false)}>
-          <p>{t('workout.discardBody', { name: active.name })}</p>
+          <p>{t('workout.discardBody', { name: activeTitle })}</p>
           <div className="stack">
             <button
               type="button"
@@ -369,7 +441,7 @@ export function Workout() {
 
       {conflict ? (
         <Modal title={t('workout.conflictTitle')} onClose={() => setConflict(false)}>
-          <p>{t('workout.conflictBody', { name: active.name })}</p>
+          <p>{t('workout.conflictBody', { name: activeTitle })}</p>
           <div className="stack">
             <button
               type="button"
@@ -485,7 +557,7 @@ function StartScreen({ onStarted, error }: { onStarted(): void; error: string | 
           <div className="card workout-start-sequence">
             <span>
               <small>{t('startSheet.lastWorkout')}</small>
-              <strong>{sequence.lastSession.name}</strong>
+              <strong>{displaySessionName(sequence.lastSession.name)}</strong>
             </span>
             {sequence.nextTemplate ? (
               <span>
@@ -506,9 +578,20 @@ function StartScreen({ onStarted, error }: { onStarted(): void; error: string | 
           </button>
         ) : null}
         {routineGroups.length === 0 ? (
-          <p className="muted">
-            {caps.kind === 'light' ? t('workout.noAssigned') : t('workout.noRoutines')}
-          </p>
+          <>
+            <p className="muted">
+              {caps.kind === 'light' ? t('workout.noAssigned') : t('workout.noRoutines')}
+            </p>
+            {caps.navRoutines ? (
+              <button
+                type="button"
+                className="btn btn--block"
+                onClick={() => void navigate('/routines')}
+              >
+                {t('starters.browse')}
+              </button>
+            ) : null}
+          </>
         ) : null}
       </div>
 

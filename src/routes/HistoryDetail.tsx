@@ -14,7 +14,7 @@ import { blockRoleClass } from '../lib/blockRole'
 import { EmptyState, Loader, Modal, StatusBadge } from '../components/ui'
 import { SetEditor, AddSetButton } from '../components/SetEditor'
 import { IconTrash } from '../components/Icons'
-import { displaySnapshotName, useT } from '../lib/i18n'
+import { displaySessionName, displaySnapshotName, useT } from '../lib/i18n'
 import './history.css'
 
 export function HistoryDetail() {
@@ -77,7 +77,7 @@ export function HistoryDetail() {
     <div>
       <div className="page-head">
         <div>
-          <h1>{session.name}</h1>
+          <h1>{displaySessionName(session.name)}</h1>
           <small className="muted">
             {formatDateLong(session.planned_date ?? session.started_at.slice(0, 10))}
             {duration !== null ? ` · ${formatDuration(duration)}` : ''} ·{' '}
@@ -93,7 +93,7 @@ export function HistoryDetail() {
             <button
               type="button"
               className="btn btn--icon btn--danger"
-              aria-label={t('calendar.deleteWorkout', { name: session.name })}
+              aria-label={t('calendar.deleteWorkout', { name: displaySessionName(session.name) })}
               onClick={() => setPendingDelete(true)}
             >
               <IconTrash width={18} height={18} />

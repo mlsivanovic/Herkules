@@ -6,11 +6,14 @@ import {
   extendTargetMs,
   readRestOrigin,
   readRestTarget,
+  restTimerEnabled,
+  setRestTimerEnabled,
   writeRestTarget,
 } from './restTimer'
 
 describe('restTimer', () => {
   beforeEach(() => {
+    setRestTimerEnabled(true)
     writeRestTarget(null)
   })
 
@@ -64,5 +67,18 @@ describe('restTimer', () => {
     writeRestTarget(extendTargetMs(readRestTarget(), 15, 1_000_000))
     expect(readRestOrigin()?.sourceId).toBe('manual:1')
     writeRestTarget(null)
+  })
+
+  it('defaults rest timer to enabled and clears any active rest when disabled', () => {
+    expect(restTimerEnabled()).toBe(true)
+    writeRestTarget(1_500_000)
+    expect(readRestTarget()).toBe(1_500_000)
+
+    setRestTimerEnabled(false)
+    expect(restTimerEnabled()).toBe(false)
+    expect(readRestTarget()).toBeNull()
+
+    setRestTimerEnabled(true)
+    expect(restTimerEnabled()).toBe(true)
   })
 })

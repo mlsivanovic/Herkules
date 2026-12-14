@@ -114,7 +114,67 @@
 }
 
 .workout-finish { min-width: 76px; min-height: 48px; padding-inline: 0.85rem; }
+
+.workout-menu { position: relative; }
+
+.workout-menu__panel {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 0.4rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-card);
+  box-shadow: var(--shadow-float);
+}
+
+.workout-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workout-menu__item:hover { background: var(--c-bg-raised); }
+
+.workout-menu__item--danger { color: var(--c-danger); }
+
+.workout-dock-slot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding: 0.4rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
 .workout-dock-slot:empty { display: none; }
+
+@media (max-width: 767px) {
+  .workout-page.is-keyboard-editing {
+    padding-bottom: calc(var(--workout-dock-h, 0px) + var(--workout-kb-h, 0px) + 45vh);
+  }
+
+  .workout-page.is-keyboard-editing .workout-header {
+    position: static;
+  }
+}
 .workout-layout { min-width: 0; }
 .workout-overview-panel { display: none; }
 .workout-overview-open,
@@ -296,7 +356,6 @@
   text-transform: uppercase;
 }
 .workout-finish-summary { font-size: 1.05rem; font-weight: 700; }
-.timer-dock { position: sticky; bottom: 0; }
 @media (min-width: 768px) {
   .workout-layout {
     display: grid;
@@ -453,16 +512,15 @@
   --timer-shadow: var(--shadow);
   --timer-btn-bg: var(--c-bg-raised);
   --timer-btn-fg: var(--c-text);
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--bottom-nav-h) + 14px + env(safe-area-inset-bottom, 0px));
-  z-index: 50;
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   gap: 0.35rem;
-  max-width: calc(100% - 1.5rem);
+  max-width: 100%;
   padding: 0.45rem;
   border-radius: 999px;
   background: var(--timer-bg);
@@ -470,6 +528,7 @@
   border: 1px solid var(--timer-border);
   box-shadow: var(--timer-shadow);
   font-weight: 800;
+  pointer-events: auto;
 }
 
 .timer-dock--rest {
@@ -591,11 +650,17 @@
 }
 
 .workout-heart-rate {
-  margin: 0.5rem 1rem;
+  margin: 0.25rem 0 0;
   padding: 0.125rem 0.375rem 0.125rem 0.625rem;
+  border: 1px solid var(--c-border);
   border-radius: 0.75rem;
-  background: var(--c-danger-soft);
-  color: var(--c-danger);
+  background: var(--c-bg-raised);
+  color: var(--c-text);
+}
+
+.workout-heart-rate--connected {
+  border-color: color-mix(in srgb, var(--c-accent) 45%, var(--c-border));
+  background: color-mix(in srgb, var(--c-accent-soft) 55%, var(--c-card));
 }
 
 .workout-heart-rate__bar {
@@ -603,6 +668,10 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.375rem;
+}
+
+.workout-heart-rate__bar > svg {
+  color: var(--c-danger);
 }
 
 .workout-heart-rate__value {
@@ -621,4 +690,5 @@
 .workout-heart-rate__message {
   margin: 0.25rem 0;
   font-size: 0.8125rem;
+  color: var(--c-danger);
 }

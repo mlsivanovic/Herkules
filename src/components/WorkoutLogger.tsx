@@ -523,31 +523,33 @@ export function WorkoutLogger({
                 <AddSetButton onAdd={() => addSet(true)} label={t('set.addWarmup')} />
               )}
             </div>
-            <div className="workout-step">
-              <button
-                type="button"
-                className="btn"
-                disabled={exerciseIndex <= 0}
-                onClick={() => {
-                  const previous = ordered[exerciseIndex - 1]
-                  if (previous) choose(resolveFocus(flow.exercises, { exerciseId: previous.id, setId: 'missing' }))
-                }}
-              >
-                {t('workout.previousExercise')}
-              </button>
-              <button
-                type="button"
-                className="btn btn--primary"
-                disabled={!offerId && exerciseIndex >= ordered.length - 1}
-                onClick={() => {
-                  const targetId = offerId ?? ordered[exerciseIndex + 1]?.id
-                  if (!targetId) return
-                  choose(resolveFocus(flow.exercises, { exerciseId: targetId, setId: 'missing' }))
-                }}
-              >
-                {t('workout.nextExercise')}
-              </button>
-            </div>
+            {ordered.length > 1 ? (
+              <div className="workout-step">
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={exerciseIndex <= 0}
+                  onClick={() => {
+                    const previous = ordered[exerciseIndex - 1]
+                    if (previous) choose(resolveFocus(flow.exercises, { exerciseId: previous.id, setId: 'missing' }))
+                  }}
+                >
+                  {t('workout.previousExercise')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  disabled={!offerId && exerciseIndex >= ordered.length - 1}
+                  onClick={() => {
+                    const targetId = offerId ?? ordered[exerciseIndex + 1]?.id
+                    if (!targetId) return
+                    choose(resolveFocus(flow.exercises, { exerciseId: targetId, setId: 'missing' }))
+                  }}
+                >
+                  {t('workout.nextExercise')}
+                </button>
+              </div>
+            ) : null}
             {nextHint ? <p className="workout-next-hint">{nextHint}</p> : null}
           </>
         ) : null}

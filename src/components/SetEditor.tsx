@@ -244,7 +244,11 @@ export function SetEditor({
 
   async function confirm() {
     if (busyRef.current) return
-    const result = confirmSetDraft(measurement, draft, units, { bodyweightLoad: treatEmptyAsBw })
+    const draftToConfirm =
+      !hasSavedMetrics(set) && !dirtyRef.current ? withSuggestion(draft, suggestion) : draft
+    const result = confirmSetDraft(measurement, draftToConfirm, units, {
+      bodyweightLoad: treatEmptyAsBw,
+    })
     if (!result.ok) {
       setError(result.message)
       return
@@ -262,6 +266,7 @@ export function SetEditor({
       await onComplete(next)
       lastEmitted.current = next
       dirtyRef.current = false
+      if (draftToConfirm !== draft) setDraft(draftToConfirm)
       setEditing(false)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : t('set.saveFailed'))
@@ -301,6 +306,8 @@ export function SetEditor({
       ? t('set.fromLast')
       : null
 
+  const showPlaceholder = !hasSavedMetrics(set) && !dirtyRef.current
+
   return (
     <div
       className={`set-row${completed ? ' set-row--done' : ''}${warmup ? ' set-row--warmup' : ''}${active ? ' set-row--active' : ''}`}
@@ -320,7 +327,12 @@ export function SetEditor({
           }}
         >
           <span>{formatLoggedSet(set, measurement, units, treatEmptyAsBw)}</span>
-          {completed ? <span className="set-status">{t('set.logged')}</span> : null}
+          {completed ? (
+            <span className="set-status">
+              <IconCheck width={16} height={16} />
+              <span className="visually-hidden">{t('set.logged')}</span>
+            </span>
+          ) : null}
         </button>
       ) : (
         <div className="set-inputs" role="group" aria-label={t('set.values', { n: index + 1 })}>
@@ -340,6 +352,7 @@ export function SetEditor({
             <SquareField
               label={treatEmptyAsBw ? t('set.bodyweight') : unit}
               value={draft.weight}
+              placeholder={showPlaceholder ? (suggestion?.weight ?? '') : ''}
               inputMode="decimal"
               ariaLabel={treatEmptyAsBw ? t('set.addedLoad', { unit }) : t('set.weightIn', { unit })}
               disabled={readonly || busy}
@@ -351,6 +364,7 @@ export function SetEditor({
             <SquareField
               label={t('set.reps')}
               value={draft.reps}
+              placeholder={showPlaceholder ? (suggestion?.reps ?? '') : ''}
               inputMode="numeric"
               ariaLabel={`${t('set.repetitions')}, ${nameForAria}`}
               disabled={readonly || busy}
@@ -362,6 +376,7 @@ export function SetEditor({
             <SquareField
               label={t('set.durationPh')}
               value={draft.duration}
+              placeholder={showPlaceholder ? (suggestion?.duration ?? '') : ''}
               inputMode="numeric"
               ariaLabel={t('set.durationAria')}
               disabled={readonly || busy}
@@ -373,6 +388,7 @@ export function SetEditor({
             <SquareField
               label={distanceUnitLabel(units)}
               value={draft.distance}
+              placeholder={showPlaceholder ? (suggestion?.distance ?? '') : ''}
               inputMode="decimal"
               ariaLabel={t('set.distanceIn', { unit: distanceUnitLabel(units) })}
               disabled={readonly || busy}
@@ -384,7 +400,14 @@ export function SetEditor({
       )}
 
       {readonly ? (
-        completed ? <span className="set-status">{t('set.logged')}</span> : <span />
+        completed ? (
+          <span className="set-status">
+            <IconCheck width={16} height={16} />
+            <span className="visually-hidden">{t('set.logged')}</span>
+          </span>
+        ) : (
+          <span />
+        )
       ) : (
         <div className="set-actions">
           {completed && !editing ? (
@@ -457,6 +480,7 @@ export function SetEditor({
 function SquareField({
   label,
   value,
+  placeholder,
   ariaLabel,
   inputMode,
   disabled,
@@ -465,6 +489,7 @@ function SquareField({
 }: {
   label: string
   value: string
+  placeholder?: string
   ariaLabel: string
   inputMode: 'decimal' | 'numeric'
   disabled?: boolean
@@ -472,8 +497,9 @@ function SquareField({
   onChange(value: string): void
 }) {
   const filled = value.trim() !== ''
+  const hasPlaceholder = !filled && Boolean(placeholder)
   return (
-    <label className={`set-square${filled ? ' is-filled' : ''}`}>
+    <label className={`set-square${filled ? ' is-filled' : ''}${hasPlaceholder ? ' has-placeholder' : ''}`}>
       <input
         className="input input--cell"
         type="text"
@@ -481,6 +507,7 @@ function SquareField({
         enterKeyHint="done"
         aria-label={ariaLabel}
         value={value}
+        placeholder={placeholder || undefined}
         disabled={disabled}
         onFocus={onFocus}
         onChange={(event) => onChange(event.target.value)}

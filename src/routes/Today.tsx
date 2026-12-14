@@ -13,7 +13,7 @@ import { BodyCompositionCheckin } from '../components/BodyCompositionCheckin'
 import { AerobicGoal } from '../components/AerobicGoal'
 import './today.css'
 import { nextTemplateForPlan } from '../lib/programs/plans'
-import { bcp47, useT } from '../lib/i18n'
+import { bcp47, displaySessionName, useT } from '../lib/i18n'
 import { capabilitiesFor } from '../lib/capabilities'
 
 export function Today() {
@@ -59,6 +59,9 @@ export function Today() {
   const skippedToday = sessions.filter(
     (s) => s.status === 'skipped' && (s.planned_date ?? s.started_at.slice(0, 10)) === today,
   )
+  const nextUnfinishedPlanned =
+    plannedToday.find((entry) => !doneToday.some((s) => s.schedule_item_id === entry.scheduleId)) ??
+    null
 
   const week = useMemo(() => {
     const from = startOfWeek(today, weekStartDay)
@@ -104,7 +107,7 @@ export function Today() {
           <span className="row row--between today-hero-card__row">
             <span>
               <small className="today-hero-card__eyebrow">{t('status.inProgress')}</small>
-              <strong className="today-hero-card__title">{active.name}</strong>
+              <strong className="today-hero-card__title">{displaySessionName(active.name)}</strong>
               <small className="muted" style={{ display: 'block' }}>
                 {t('today.startedContinue', {
                   time: new Date(active.started_at).toLocaleTimeString(bcp47(), {
@@ -117,29 +120,38 @@ export function Today() {
             <span className="today-hero-card__play"><IconPlay width={22} height={22} /></span>
           </span>
         </button>
-      ) : caps.canStartEmptyWorkout || caps.kind === 'light' || plannedToday.length > 0 ? (
+      ) : caps.canStartEmptyWorkout || caps.kind === 'light' || nextUnfinishedPlanned !== null ? (
         <button
           type="button"
           className="today-hero-card today-start"
           onClick={() => {
-            const entry = plannedToday[0]
-            if (!entry) {
+            if (!nextUnfinishedPlanned) {
               void navigate('/workout')
               return
             }
             void navigate('/workout', {
               state: {
-                templateId: entry.template?.id,
-                scheduleItemId: entry.scheduleId,
+                templateId: nextUnfinishedPlanned.template?.id,
+                scheduleItemId: nextUnfinishedPlanned.scheduleId,
                 plannedDate: today,
               },
             })
           }}
         >
           <span>
-            <small className="today-hero-card__eyebrow">{plannedToday.length > 0 ? t('today.plannedToday') : t('today.title')}</small>
-            <strong className="today-hero-card__title">{plannedToday[0]?.template?.name ?? t('today.startWorkout')}</strong>
-            <small>{t('today.startWorkout')}</small>
+            <small className="today-hero-card__eyebrow">
+              {nextUnfinishedPlanned ? t('today.plannedToday') : t('today.title')}
+            </small>
+            <strong className="today-hero-card__title">
+              {nextUnfinishedPlanned?.template?.name ?? t('today.startWorkout')}
+            </strong>
+            <small>
+              {nextUnfinishedPlanned
+                ? t('today.startWorkout')
+                : templates.length > 0
+                  ? t('today.pickRoutineHint')
+                  : t('today.startEmptyHint')}
+            </small>
           </span>
           <span className="today-hero-card__play"><IconPlay width={22} height={22} /></span>
         </button>
@@ -215,7 +227,7 @@ export function Today() {
               >
                 <span className="row row--between">
                   <span>
-                    <strong>{s.name}</strong> <StatusBadge status="completed" />
+                    <strong>{displaySessionName(s.name)}</strong> <StatusBadge status="completed" />
                   </span>
                   <small className="muted">{t('today.review')}</small>
                 </span>

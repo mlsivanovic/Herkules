@@ -24,6 +24,7 @@ import {
 } from '../lib/units'
 import { parseNonNegative } from '../lib/validation'
 import { setSoundEnabled, setVibrationEnabled, soundEnabled, vibrationEnabled } from '../lib/cues'
+import { restTimerEnabled, setRestTimerEnabled } from '../lib/restTimer'
 import { useTheme, type ThemePreference } from '../lib/theme'
 import { bcp47, useLocale, useT, type LocalePreference } from '../lib/i18n'
 import type { Sex } from '../types/db'
@@ -122,6 +123,7 @@ export function Settings() {
   const { preference: localePreference, setPreference: setLocalePreference } = useLocale()
   const [cueSound, setCueSound] = useState(() => soundEnabled())
   const [cueVibration, setCueVibration] = useState(() => vibrationEnabled())
+  const [restTimerOn, setRestTimerOn] = useState(() => restTimerEnabled())
   const [openPane, setOpenPane] = useState<SettingsPane | null>(readOpenPane)
 
   const [displayName, setDisplayName] = useState(profile?.display_name ?? '')
@@ -372,7 +374,7 @@ export function Settings() {
           t(preference === 'light' ? 'theme.light' : preference === 'dark' ? 'theme.dark' : 'theme.system'),
           units === 'imperial' ? t('units.imperial') : t('units.metric'),
           (profile?.week_start ?? 'monday') === 'sunday' ? t('weekdays.sunday') : t('weekdays.monday'),
-          t('settings.restSummary', { n: restSeconds }),
+          restTimerOn ? t('settings.restSummary', { n: restSeconds }) : t('settings.restTimerOff'),
           cueSound ? null : t('settings.soundOff'),
           cueVibration ? null : t('settings.vibrationOff'),
         ])}
@@ -435,6 +437,22 @@ export function Settings() {
             </select>
           </div>
           <div className="field">
+            <label htmlFor="settings-rest-timer">{t('settings.restTimer')}</label>
+            <select
+              id="settings-rest-timer"
+              className="input"
+              value={restTimerOn ? 'on' : 'off'}
+              onChange={(e) => {
+                const enabled = e.target.value === 'on'
+                setRestTimerOn(enabled)
+                setRestTimerEnabled(enabled)
+              }}
+            >
+              <option value="on">{t('settings.on')}</option>
+              <option value="off">{t('settings.off')}</option>
+            </select>
+          </div>
+          <div className="field">
             <label htmlFor="settings-rest">{t('settings.defaultRest')}</label>
             <input
               id="settings-rest"
@@ -442,6 +460,7 @@ export function Settings() {
               type="number"
               min={0}
               max={3600}
+              disabled={!restTimerOn}
               value={profile?.default_rest_seconds ?? 90}
               onChange={(e) =>
                 void store.updateProfile({

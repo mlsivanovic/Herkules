@@ -9,7 +9,7 @@ import { formatDuration, formatWeight } from '../lib/units'
 import { sessionVolume } from '../lib/metrics'
 import { sessionDurationSeconds } from '../lib/sessionDuration'
 import { EmptyState, Loader, StatusBadge } from '../components/ui'
-import { useT } from '../lib/i18n'
+import { displaySessionName, useT } from '../lib/i18n'
 import './history.css'
 import { ProgressSectionNav } from '../components/SectionNav'
 
@@ -49,7 +49,11 @@ export function History() {
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase()
     if (!needle) return finished
-    return finished.filter((session) => session.name.toLowerCase().includes(needle))
+    return finished.filter(
+      (session) =>
+        session.name.toLowerCase().includes(needle) ||
+        displaySessionName(session.name).toLowerCase().includes(needle),
+    )
   }, [finished, query])
 
   const groups = useMemo(() => {
@@ -133,7 +137,7 @@ export function History() {
                   >
                     <span className="history-row__title">
                       <strong>{formatDateShort(dayKey(session))}</strong>
-                      <span className="history-row__name">{session.name}</span>
+                      <span className="history-row__name">{displaySessionName(session.name)}</span>
                       <StatusBadge
                         status={session.status === 'skipped' ? 'skipped' : 'completed'}
                       />

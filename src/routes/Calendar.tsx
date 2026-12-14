@@ -18,7 +18,7 @@ import { EmptyState, Loader, Modal, StatusBadge } from '../components/ui'
 import { IconChevronLeft, IconChevronRight, IconPlus, IconTrash } from '../components/Icons'
 import { templatesGroupedByPlan } from '../lib/programs/catalog'
 import { nextTemplateForPlan } from '../lib/programs/plans'
-import { aerobicActivityLabel, bcp47, useT } from '../lib/i18n'
+import { aerobicActivityLabel, bcp47, displaySessionName, useT } from '../lib/i18n'
 import { isLightAccount, programmingForAccount } from '../lib/capabilities'
 import { sessionDurationSeconds } from '../lib/sessionDuration'
 import { formatDurationHoursMinutes } from '../lib/units'
@@ -359,7 +359,7 @@ function DayDetail({
         const duration = trainingTimeLabel(session)
         const label = (
           <span className="calendar-session-meta">
-            <span>{session.name}</span>
+            <span>{displaySessionName(session.name)}</span>
             {duration ? (
               <small className="muted">{t('calendar.trainingTime', { duration })}</small>
             ) : null}
@@ -389,7 +389,7 @@ function DayDetail({
               <button
                 type="button"
                 className="btn btn--icon btn--small btn--danger"
-                aria-label={t('calendar.deleteWorkout', { name: session.name })}
+                aria-label={t('calendar.deleteWorkout', { name: displaySessionName(session.name) })}
                 onClick={() => setPendingDelete(session.id)}
               >
                 <IconTrash width={16} height={16} />

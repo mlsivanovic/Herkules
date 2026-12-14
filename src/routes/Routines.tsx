@@ -1,5 +1,5 @@
 // Routines list: training plans, unassigned templates, starter program gallery.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import { EmptyState, Loader } from '../components/ui'
@@ -40,6 +40,15 @@ export function Routines() {
   const [error, setError] = useState<string | null>(null)
   const [plannerPlanId, setPlannerPlanId] = useState<string | null>(null)
   const [startersOpen, setStartersOpen] = useState(false)
+  const autoOpenedStarters = useRef(false)
+
+  useEffect(() => {
+    if (!ready || autoOpenedStarters.current) return
+    autoOpenedStarters.current = true
+    if (plans.length === 0 && templates.length === 0) {
+      setStartersOpen(true)
+    }
+  }, [ready, plans.length, templates.length])
 
   const library = useMemo(() => poolTemplates(templates), [templates])
   const orderedPlans = useMemo(() => sortPlansForDisplay(plans), [plans])

@@ -224,8 +224,6 @@ export function AppLayout() {
           <Outlet />
         </main>
 
-        {onToday ? null : <PrimaryWorkoutAction />}
-
         <nav className="app-bottom-nav" aria-label={t('nav.main')}>
           {tabs.map(({ to, label, Icon, active }) => (
             <Link key={to} to={to} className={`app-bottom-link${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined}>
@@ -233,6 +231,7 @@ export function AppLayout() {
               <span>{label}</span>
             </Link>
           ))}
+          {onToday ? null : <PrimaryWorkoutAction />}
         </nav>
       </div>
     </div>

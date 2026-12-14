@@ -87,6 +87,7 @@ export function BodyComposition() {
   }
   const log = compositionLog(logArgs)
   const latest = latestComposition({ ...logArgs, today })
+  const hasData = latest !== null || log.length > 0
 
   const strength = useMemo(() => {
     if (form.sex === null) return { lifts: [], overall: null }
@@ -105,7 +106,7 @@ export function BodyComposition() {
           aria-expanded={detailsOpen}
           onClick={() => setDetailsOpen((open) => !open)}
         >
-          {t('body.details')}
+          {hasData || detailsOpen ? t('body.details') : t('body.addMeasurement')}
           <IconChevronDown
             className={`body-comp__chevron${detailsOpen ? ' body-comp__chevron--open' : ''}`}
             width={16}
@@ -114,28 +115,30 @@ export function BodyComposition() {
         </button>
       </div>
 
-      <div className="stat-grid">
-        <div className="card stat-card">
-          <strong>
-            {latest?.bodyFatPct != null ? t('body.percent', { n: latest.bodyFatPct.toFixed(1) }) : '—'}
-          </strong>
-          <span>{t('body.bodyFat')}</span>
+      {hasData ? (
+        <div className="stat-grid">
+          <div className="card stat-card">
+            <strong>
+              {latest?.bodyFatPct != null ? t('body.percent', { n: latest.bodyFatPct.toFixed(1) }) : '—'}
+            </strong>
+            <span>{t('body.bodyFat')}</span>
+          </div>
+          <div className="card stat-card">
+            <strong>{latest?.fatMassKg != null ? formatWeight(latest.fatMassKg, units) : '—'}</strong>
+            <span>{t('body.fatMass')}</span>
+          </div>
+          <div className="card stat-card">
+            <strong>{latest?.leanMassKg != null ? formatWeight(latest.leanMassKg, units) : '—'}</strong>
+            <span>{t('body.leanMass')}</span>
+          </div>
+          <div className="card stat-card">
+            <strong>
+              {latest?.skeletalMuscleKg != null ? formatWeight(latest.skeletalMuscleKg, units) : '—'}
+            </strong>
+            <span>{t('body.skeletalMuscle')}</span>
+          </div>
         </div>
-        <div className="card stat-card">
-          <strong>{latest?.fatMassKg != null ? formatWeight(latest.fatMassKg, units) : '—'}</strong>
-          <span>{t('body.fatMass')}</span>
-        </div>
-        <div className="card stat-card">
-          <strong>{latest?.leanMassKg != null ? formatWeight(latest.leanMassKg, units) : '—'}</strong>
-          <span>{t('body.leanMass')}</span>
-        </div>
-        <div className="card stat-card">
-          <strong>
-            {latest?.skeletalMuscleKg != null ? formatWeight(latest.skeletalMuscleKg, units) : '—'}
-          </strong>
-          <span>{t('body.skeletalMuscle')}</span>
-        </div>
-      </div>
+      ) : null}
 
       {detailsOpen ? (
         <>

@@ -201,6 +201,8 @@ export const en = {
     review: 'Review →',
     quickActions: 'Quick actions',
     startWorkout: 'Start workout',
+    pickRoutineHint: 'Choose a routine or start empty',
+    startEmptyHint: 'Start empty or pick a program',
     newRoutine: 'New routine',
     planCalendar: 'Plan in calendar',
     history: 'Workout history',
@@ -302,6 +304,7 @@ export const en = {
   },
   starters: {
     title: 'Starter programs',
+    browse: 'Browse starter programs',
     count: '{count} programs',
     hide: 'Hide',
     add: 'Add plan',
@@ -914,6 +917,7 @@ export const en = {
   },
   body: {
     title: 'Body composition',
+    addMeasurement: 'Add measurement',
     hint:
       'Approximate fat and muscle from your profile, a tape, and optional limb girths. Not a lab measurement.',
     disclaimer:
@@ -1013,15 +1017,18 @@ export const en = {
     theme: 'Theme',
     units: 'Units',
     weekStarts: 'Week starts on',
+    restTimer: 'Rest timer',
     defaultRest: 'Default rest timer (seconds)',
     restSound: 'Rest timer sound',
     restVibration: 'Rest timer vibration',
+    on: 'On',
     onBeep: 'On (double beep)',
     onVibrate: 'On (where supported)',
     off: 'Off',
     soundOff: 'Sound off',
     vibrationOff: 'Vibration off',
     restSummary: '{n}s rest',
+    restTimerOff: 'Rest timer off',
     bodyWeight: 'Body weight',
     logWeighIn: 'Log a weigh-in',
     latest: 'Latest:',

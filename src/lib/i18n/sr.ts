@@ -203,6 +203,8 @@ export const sr: Messages = {
     review: 'Pregled →',
     quickActions: 'Brze akcije',
     startWorkout: 'Kreni trening',
+    pickRoutineHint: 'Izaberi rutinu ili počni prazan',
+    startEmptyHint: 'Počni prazan ili izaberi program',
     newRoutine: 'Nova rutina',
     planCalendar: 'Planiraj u kalendaru',
     history: 'Istorija treninga',
@@ -303,6 +305,7 @@ export const sr: Messages = {
   },
   starters: {
     title: 'Početni programi',
+    browse: 'Pogledaj gotove programe',
     count: '{count} programa',
     hide: 'Sakrij',
     add: 'Dodaj plan',
@@ -914,6 +917,7 @@ export const sr: Messages = {
   },
   body: {
     title: 'Sastav tela',
+    addMeasurement: 'Dodaj merenje',
     hint:
       'Okvirna mast i mišić iz profila, centimetra i opciono obima ruke, butine i lista. Nije laboratorijsko merenje.',
     disclaimer:
@@ -1012,15 +1016,18 @@ export const sr: Messages = {
     theme: 'Tema',
     units: 'Jedinice',
     weekStarts: 'Nedelja počinje',
+    restTimer: 'Tajmer odmora',
     defaultRest: 'Podrazumevani tajmer odmora (sekunde)',
     restSound: 'Zvuk tajmera odmora',
     restVibration: 'Vibracija tajmera odmora',
+    on: 'Uključeno',
     onBeep: 'Uključeno (dva bipa)',
     onVibrate: 'Uključeno (gde je podržano)',
     off: 'Isključeno',
     soundOff: 'Zvuk isključen',
     vibrationOff: 'Vibracija isključena',
     restSummary: '{n}s odmor',
+    restTimerOff: 'Tajmer odmora isključen',
     bodyWeight: 'Telesna težina',
     logWeighIn: 'Zabeleži merenje',
     latest: 'Poslednje:',

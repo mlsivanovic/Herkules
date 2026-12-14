@@ -6,6 +6,7 @@ import { requestNotificationPermission, showNotification } from './notifications
 import { t } from './i18n'
 
 export const REST_STORAGE_KEY = 'herkules:rest-target-ms'
+export const REST_ENABLED_KEY = 'herkules:rest-timer-enabled'
 
 export interface RestOrigin {
   sourceId: string
@@ -19,6 +20,34 @@ interface RestRecord {
 }
 
 let memoryRecord: RestRecord | null = null
+let memoryEnabled = true
+
+export function restTimerEnabled(): boolean {
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      const raw = localStorage.getItem(REST_ENABLED_KEY)
+      if (raw === 'off') return false
+      if (raw === 'on') return true
+    }
+  } catch {
+    /* private browsing or unavailable storage */
+  }
+  return memoryEnabled
+}
+
+export function setRestTimerEnabled(enabled: boolean): void {
+  memoryEnabled = enabled
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      localStorage.setItem(REST_ENABLED_KEY, enabled ? 'on' : 'off')
+    }
+  } catch {
+    /* private browsing or unavailable storage */
+  }
+  if (!enabled) {
+    writeRestTarget(null)
+  }
+}
 
 function parseRestRaw(raw: string | null): RestRecord | null {
   if (!raw) return null

@@ -43,6 +43,10 @@ export function blockFormatLabel(value: string): string {
   return value
 }
 
+export function displaySessionName(name: string): string {
+  return name === 'Workout' ? t('today.workout') : name
+}
+
 const AEROBIC_LABELS: Record<AerobicActivityType, MessageKey> = {
   walking: 'aerobic.walking',
   running: 'aerobic.running',

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { capabilitiesFor, startableProgrammingForAccount } from '../lib/capabilities'
 import { todayKey } from '../lib/dates'
-import { useT } from '../lib/i18n'
+import { displaySessionName, useT } from '../lib/i18n'
 import { nextTemplateForPlan, workoutSequenceSuggestion } from '../lib/programs/plans'
 import { occurrencesInRange, type ScheduleRef } from '../lib/recurrence'
 import { useStore } from '../lib/store'
@@ -114,7 +114,7 @@ export function PrimaryWorkoutAction({ desktop = false }: { desktop?: boolean })
           {sequence.lastSession ? (
             <p className="start-sheet__last">
               <span>{t('startSheet.lastWorkout')}</span>
-              <strong>{sequence.lastSession.name}</strong>
+              <strong>{displaySessionName(sequence.lastSession.name)}</strong>
             </p>
           ) : null}
 

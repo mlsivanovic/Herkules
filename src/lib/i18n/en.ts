@@ -41,6 +41,8 @@ export const en = {
     statusSuccess: 'Saved on this device',
     statusPending: 'Saved on this device · waiting to sync',
     statusError: 'Sync problem',
+    activeWorkoutConflict:
+      'Another workout is active on the server. Finish the workout on this device or close the active workout on the other device, then retry sync.',
     errorDetails: 'Sync error',
   },
   common: {

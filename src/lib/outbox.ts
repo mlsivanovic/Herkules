@@ -89,10 +89,16 @@ export function planFlush(ops: SequencedOp[]): FlushBatch[] {
   const collapsed = collapseOps(ops)
   const upserts = new Map<SyncTable, UpsertBatch>()
   const deletes = new Map<SyncTable, DeleteBatch>()
+  const activeSessions: UpsertBatch = { kind: 'upsert', table: 'workout_sessions', rows: [], seqs: [] }
 
   for (const op of collapsed) {
     const allSeqs = seqsForOp(ops, op)
     if (op.kind === 'upsert') {
+      if (op.table === 'workout_sessions' && op.row.status === 'in_progress') {
+        activeSessions.rows.push(op.row)
+        activeSessions.seqs.push(...allSeqs)
+        continue
+      }
       const batch =
         upserts.get(op.table) ??
         ({ kind: 'upsert', table: op.table, rows: [], seqs: [] } as UpsertBatch)
@@ -112,7 +118,19 @@ export function planFlush(ops: SequencedOp[]): FlushBatch[] {
   const batches: FlushBatch[] = []
   for (const table of UPSERT_ORDER) {
     const batch = upserts.get(table)
-    if (batch && batch.rows.length > 0) batches.push(batch)
+    if (table === 'workout_sessions' && activeSessions.rows.length > 0) {
+      // Session deletes cascade. Release the active slot before sending a
+      // replacement, either by discarding or finishing the previous session.
+      const discarded = deletes.get(table)
+      if (discarded) {
+        batches.push(discarded)
+        deletes.delete(table)
+      }
+      if (batch) batches.push(batch)
+      batches.push(activeSessions)
+    } else if (batch) {
+      batches.push(batch)
+    }
   }
   for (const table of DELETE_ORDER) {
     const batch = deletes.get(table)

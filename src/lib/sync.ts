@@ -25,6 +25,7 @@ import type {
 } from '../types/db'
 import { listOps, removeOps } from './db'
 import { planFlush } from './outbox'
+import { t } from './i18n'
 import { sortByPosition } from './reorder'
 
 export class SyncError extends Error {}
@@ -106,6 +107,13 @@ export async function flushOutbox(client: SupabaseClient): Promise<number> {
       if (error) {
         // Heart rate waits in the outbox until its migration is applied.
         if (batch.table === 'session_heart_rate' && isMissingTable(error)) continue
+        if (
+          batch.table === 'workout_sessions' &&
+          error.code === '23505' &&
+          error.message.includes('uq_sessions_active')
+        ) {
+          throw new SyncError(t('sync.activeWorkoutConflict'))
+        }
         throw new SyncError(`Sync failed on ${batch.table}: ${error.message}`)
       }
     } else {

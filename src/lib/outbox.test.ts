@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { OutboxOp } from '../types/db'
-import { collapseOps, opRowId, planFlush, type SequencedOp } from './outbox'
+import { collapseOps, opRowId, planFlush } from './outbox'
 
 let seq = 0
-function op(operation: OutboxOp): SequencedOp {
+function op<T extends OutboxOp>(operation: T): T & { seq: number } {
   seq += 1
   return { seq, ...operation }
 }
 
-function upsertSet(id: string, weight: number): SequencedOp {
+function upsertSet(id: string, weight: number) {
   return op({
     kind: 'upsert',
     table: 'workout_sets',
@@ -116,6 +116,33 @@ describe('flush plan', () => {
       // Both s1 edits plus s2 — superseded seqs stay attached so flush can empty the outbox.
       expect(setBatch.seqs).toHaveLength(3)
     }
+  })
+
+  it('releases the active workout slot before pushing a new workout and its sets', () => {
+    const active = op({
+      kind: 'upsert',
+      table: 'workout_sessions',
+      row: { id: 'new', status: 'in_progress' },
+    })
+    const old = op({
+      kind: 'upsert',
+      table: 'workout_sessions',
+      row: { id: 'old', status: 'in_progress' },
+    })
+    const finished = op({
+      kind: 'upsert',
+      table: 'workout_sessions',
+      row: { id: 'old', status: 'completed' },
+    })
+    const discarded = op({ kind: 'delete', table: 'workout_sessions', id: 'discarded' })
+    const set = upsertSet('set-1', 60)
+
+    expect(planFlush([active, old, finished, discarded, set])).toEqual([
+      { kind: 'delete', table: 'workout_sessions', ids: ['discarded'], seqs: [discarded.seq] },
+      { kind: 'upsert', table: 'workout_sessions', rows: [finished.row], seqs: [old.seq, finished.seq] },
+      { kind: 'upsert', table: 'workout_sessions', rows: [active.row], seqs: [active.seq] },
+      { kind: 'upsert', table: 'workout_sets', rows: [set.row], seqs: [set.seq] },
+    ])
   })
 
   it('produces an empty plan from no ops', () => {

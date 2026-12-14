@@ -43,6 +43,8 @@ export const sr: Messages = {
     statusSuccess: 'Sačuvano na ovom uređaju',
     statusPending: 'Sačuvano na uređaju · čeka sync',
     statusError: 'Problem sa sync-om',
+    activeWorkoutConflict:
+      'Na serveru je već aktivan drugi trening. Završi trening na ovom uređaju ili zatvori aktivni trening na drugom uređaju, pa ponovi sinhronizaciju.',
     errorDetails: 'Greška sinhronizacije',
   },
   common: {

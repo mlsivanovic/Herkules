@@ -717,6 +717,558 @@ export const SR_EXERCISES: Record<string, ExerciseCopy> = {
     instructions:
       'Stani uspravno sa jednom bučicom sa strane. Ne naginji se ka tegu ni od njega. Učvrsti se kao da očekuješ gurkanje. Promeni ruku posle predviđenog vremena. Beleži vreme držanja, ne hod.',
   },
+  // Machines and guided lifts
+  '6c990db8-35f4-4a2d-a05f-000000000001': {
+    name: 'Čučanj na Smith spravi',
+    instructions:
+      'Namesti šipku na gornji deo leđa. Savij kukove i kolena zajedno, pa ustani oslanjajući se na celo stopalo.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000002': {
+    name: 'Bench press na Smith spravi',
+    instructions:
+      'Postavi klupu tako da se šipka spušta ka sredini grudi. Spusti je kontrolisano, pa potisni držeći šake iznad laktova.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000003': {
+    name: 'Kosi potisak na Smith spravi',
+    instructions:
+      'Postavi kosu klupu tako da šipka dolazi do gornjeg dela grudi. Zadrži stopala na podu dok potiskuješ.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000004': {
+    name: 'Hip thrust na Smith spravi',
+    instructions:
+      'Osloni gornja leđa na klupu i stavi podlogu između šipke i kukova. Podigni kukove bez izvijanja donjih leđa.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000005': {
+    name: 'Podizanje na prste na Smith spravi',
+    instructions:
+      'Stani prednjim delom stopala na stabilan stepenik. Podigni pete, zastani i spusti ih kontrolisano.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000006': {
+    name: 'Potisak jednom nogom na leg pressu',
+    instructions:
+      'Drži karlicu uz naslon. Spusti platformu jednom nogom dok kukovi ostaju ravni, pa je odgurni.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000007': {
+    name: 'Čučanj sa pojasom na spravi',
+    instructions:
+      'Zakopčaj pojas oko kukova. Spusti se između stopala i ustani bez povlačenja rukama za rukohvate.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000008': {
+    name: 'Hip thrust na spravi',
+    instructions:
+      'Namesti podlogu preko kukova i osloni stopala. Podigni kukove dok se trup i butine ne poravnaju, pa se spusti.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000009': {
+    name: 'Potisak za ramena na spravi',
+    instructions:
+      'Podesi sedište tako da ručke krenu približno od visine ramena. Potisni iznad glave držeći leđa uz naslon.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000000a': {
+    name: 'Kosi potisak za grudi na spravi',
+    instructions:
+      'Podesi sedište tako da su ručke u visini gornjeg dela grudi. Potisni nagore i napred, pa se polako vrati.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000000b': {
+    name: 'T-bar veslanje sa osloncem za grudi',
+    instructions:
+      'Drži grudi uz oslonac. Povuci ručke ka rebrima, pa ispruži ruke bez podizanja trupa.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000000c': {
+    name: 'Asistirani zgib na spravi',
+    instructions:
+      'Podesi protivteg na željenu pomoć. Povuci laktove nadole, pa se spusti mirno. Zapiši podešavanje protivtega u napomeni.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000000d': {
+    name: 'Asistirano propadanje na spravi',
+    instructions:
+      'Podesi protivteg i spusti se između ručki savijanjem laktova. Potisni se gore i zapiši podešavanje protivtega u napomeni.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000000e': {
+    name: 'Skot pregib na spravi',
+    instructions:
+      'Osloni nadlaktice na podlogu i privuci ručke pregibom. Ispruži laktove polako, držeći nadlaktice na podlozi.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000000f': {
+    name: 'Sedeće propadanje na spravi',
+    instructions:
+      'Sedi uz naslon i potisni ručke nadole opružanjem laktova. Vrati ih bez podizanja ramena.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000010': {
+    name: 'Trbušnjaci na spravi',
+    instructions:
+      'Podesi podloge prema visini. Približi rebra karlici, pa se vrati polako bez povlačenja rukama.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000011': {
+    name: 'Stojeći pregib noge na spravi',
+    instructions:
+      'Osloni se na podlogu i savij jedno koleno tako da podigneš petu. Spusti nogu bez pomeranja karlice.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000012': {
+    name: 'Ekstenzija leđa na klupi od 45°',
+    instructions:
+      'Postavi podlogu ispod pregiba kuka. Pregni se u kukovima pa se podigni dok trup i noge ne budu u istoj liniji.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000013': {
+    name: 'Podizanje trupa za gluteus i zadnju ložu',
+    instructions:
+      'Učvrsti stopala na GHD spravi i spusti se sa opruženim kukovima. Vrati se savijanjem kolena bez izvijanja leđa.',
+  },
+  // Cables
+  '6c990db8-35f4-4a2d-a05f-000000000014': {
+    name: 'Lat povlačenje jednom rukom',
+    instructions:
+      'Postavi jednu ručku visoko i povuci lakat nadole ka kuku. Ispruži ruku do kraja uz miran trup.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000015': {
+    name: 'Lat povlačenje neutralnim hvatom',
+    instructions:
+      'Koristi ručku za paralelni hvat. Povuci ka gornjem delu grudi i vrati ruke nagore bez ljuljanja.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000016': {
+    name: 'Sedeće veslanje na sajli jednom rukom',
+    instructions:
+      'Povuci jednu ručku ka donjim rebrima. Drži kukove i grudi napred dok se ruka vraća.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000017': {
+    name: 'Povlačenje sajle ravnim rukama',
+    instructions:
+      'Okreni se ka visokoj sajli i blago pregni kukove. Povuci ručku ka butinama bez menjanja ugla u laktovima.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000018': {
+    name: 'Stojeći potisak za grudi na sajli',
+    instructions:
+      'Stani u raskoračni stav između sajli u visini grudi. Potisni obe ručke napred i vrati ih bez povlačenja tela unazad.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000019': {
+    name: 'Razvlačenje na sajli odozdo nagore',
+    instructions:
+      'Počni sa ručkama nisko sa strane. Spoji šake ispred gornjeg dela grudi uz blago savijene laktove.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000001a': {
+    name: 'Razvlačenje na sajli odozgo nadole',
+    instructions:
+      'Postavi sajle visoko. Spoji šake nadole ispred donjeg dela grudi uz blago savijene laktove.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000001b': {
+    name: 'Razvlačenje na sajli za zadnje rame',
+    instructions:
+      'Uhvati suprotne ručke i otvori ruke u stranu. Zadrži isti ugao u laktovima pri povratku.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000001c': {
+    name: 'Opružanje tricepsa iznad glave na sajli',
+    instructions:
+      'Okreni leđa sajli i drži nadlaktice uz glavu. Ispruži laktove napred, pa ih polako savij.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000001d': {
+    name: 'Bajesijanski pregib na sajli',
+    instructions:
+      'Okreni leđa niskoj sajli tako da radna ruka krene blago iza tela. Uradi pregib bez pomeranja nadlaktice napred.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000001e': {
+    name: 'Čekić pregib na sajli sa užetom',
+    instructions:
+      'Uhvati krajeve užeta dlanovima okrenutim jedan ka drugom. Uradi pregib sa laktovima uz rebra i polako se vrati.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000001f': {
+    name: 'Pregib u kukovima sa sajlom između nogu',
+    instructions:
+      'Okreni leđa niskoj sajli i provuci uže između nogu. Gurni kukove nazad, pa ih opruži do uspravnog položaja.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000020': {
+    name: 'Opružanje kuka unazad na sajli',
+    instructions:
+      'Zakači traku oko jednog članka. Pomeraj nogu unazad iz kuka i drži karlicu ravno.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000021': {
+    name: 'Odvođenje noge u stranu na sajli',
+    instructions:
+      'Stani tako da je radna noga dalje od sajle. Odvedi je u stranu bez naginjanja trupa.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000022': {
+    name: 'Dijagonalno povlačenje sajle odozgo nadole',
+    instructions:
+      'Stani bočno uz visoku sajlu. Povuci ručku dijagonalno ka suprotnom kuku i dozvoli stopalima da se okrenu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000023': {
+    name: 'Dijagonalno podizanje sajle odozdo nagore',
+    instructions:
+      'Stani bočno uz nisku sajlu. Vodi ručku dijagonalno ka suprotnom ramenu i polako je vrati.',
+  },
+  // Free weights
+  '6c990db8-35f4-4a2d-a05f-000000000024': {
+    name: 'Potisak bučicama sa poda',
+    instructions:
+      'Lezi na pod i spuštaj bučice dok nadlaktice blago ne dodirnu pod. Potisni sa šakama iznad laktova.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000025': {
+    name: 'Iskorak unazad sa bučicama',
+    instructions:
+      'Drži bučice uz telo i zakorači unazad. Savij oba kolena, pa se vrati osloncem na prednje stopalo.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000026': {
+    name: 'Bočni iskorak sa bučicama',
+    instructions:
+      'Napravi širok korak u stranu i spusti se na taj kuk dok druga noga ostaje ispružena. Odgurni se savijenom nogom za povratak.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000027': {
+    name: 'Penjanje na kutiju sa bučicama',
+    instructions:
+      'Osloni celo prednje stopalo na kutiju. Popni se snagom prednje noge, pa se kontrolisano spusti.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000028': {
+    name: 'Čučanj u raskoračnom stavu sa bučicama',
+    instructions:
+      'Drži oba stopala u raskoračnom stavu tokom serije. Spusti zadnje koleno ka podu, pa se podigni osloncem na prednje stopalo.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000029': {
+    name: 'Podizanje ramena sa bučicama',
+    instructions:
+      'Drži bučice uz telo i podigni ramena pravo nagore. Spusti ih bez kruženja ramenima.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000002a': {
+    name: 'Koncentracioni pregib bučicom',
+    instructions:
+      'Sedi i osloni nadlakticu na unutrašnju stranu butine. Uradi pregib bez naginjanja unazad.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000002b': {
+    name: 'Razvlačenje bučicama na kosoj klupi',
+    instructions:
+      'Na blagom nagibu otvori ruke u luku sa blago savijenim laktovima. Vrati bučice iznad gornjeg dela grudi.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000002c': {
+    name: 'Biceps pregib EZ šipkom',
+    instructions:
+      'Uhvati kose delove šipke. Podigni je pregibom sa laktovima uz telo, pa je spusti bez ljuljanja.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000002d': {
+    name: 'Skot pregib EZ šipkom',
+    instructions:
+      'Osloni nadlaktice na podlogu i privuci šipku pregibom. Spusti je polako dok udobno ne ispružiš laktove.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000002e': {
+    name: 'Ležeća ekstenzija tricepsa EZ šipkom',
+    instructions:
+      'Lezi na klupu i savij laktove da spustiš šipku ka temenu. Podigni je opružanjem laktova.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000002f': {
+    name: 'Biceps pregib ravnom šipkom',
+    instructions:
+      'Uhvati šipku pothvatom i privuci je ka grudima pregibom. Drži trup mirno i polako spusti šipku.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000030': {
+    name: 'Zercher čučanj',
+    instructions:
+      'Osloni šipku u pregibe laktova. Učvrsti trup, spusti se između stopala i ustani držeći šipku uz telo.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000031': {
+    name: 'Čučanj sa safety bar šipkom',
+    instructions:
+      'Osloni obloženi deo šipke na gornja leđa i uhvati ručke. Spusti se u čučanj uz oslonac na celo stopalo.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000032': {
+    name: 'Landmine čučanj',
+    instructions:
+      'Drži slobodan kraj šipke blizu grudi. Spusti se u čučanj uz puna stopala na podu, pa ustani držeći šipku uz grudi.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000033': {
+    name: 'Meadows veslanje na landmine šipci',
+    instructions:
+      'Stani poprečno u odnosu na šipku i pregni kukove. Uhvati kraj šipke spoljašnjom rukom i povuci ga ka rebrima.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000034': {
+    name: 'Glute bridge sa šipkom',
+    instructions:
+      'Lezi sa savijenim kolenima i podstavljenom šipkom preko kukova. Podigni i spusti kukove bez izbacivanja rebara.',
+  },
+  // Bodyweight, core and suspension
+  '6c990db8-35f4-4a2d-a05f-000000000035': {
+    name: 'Sklek sa rukama na povišenju',
+    instructions:
+      'Osloni šake na stabilno povišenje. Drži trup prav dok spuštaš grudi i potiskuješ se nazad.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000036': {
+    name: 'Sklek sa nogama na povišenju',
+    instructions:
+      'Stavi stopala na stabilnu klupu. Spusti se držeći telo u jednoj liniji i odgurni pod.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000037': {
+    name: 'Zgib uz pomoć lastike',
+    instructions:
+      'Pričvrsti zatvorenu lastiku za vratilo i osloni stopalo ili koleno u nju. Izvedi zgib mirno i spusti se pre izlaska iz lastike.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000038': {
+    name: 'Zgib lopaticama',
+    instructions:
+      'Visi sa ispruženim rukama. Povuci ramena od ušiju da se blago podigneš, pa se vrati u vis.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000039': {
+    name: 'Propadanje na karikama',
+    instructions:
+      'Drži karike uz telo. Savij laktove i spusti se u opsegu koji kontrolišeš, pa se potisni gore.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000003a': {
+    name: 'Veslanje na TRX-u',
+    instructions:
+      'Nagni se unazad pod trakama držeći telo pravo. Povuci grudi ka ručkama i spusti se mirno.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000003b': {
+    name: 'Potisak za grudi na TRX-u',
+    instructions:
+      'Okreni leđa tački kačenja i nagni se napred osloncem na ručke. Spusti se između šaka, pa se potisni nazad.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000003c': {
+    name: 'Pregib zadnje lože na TRX-u',
+    instructions:
+      'Lezi sa petama u petljama. Blago podigni kukove i privuci pete ka sebi bez spuštanja kukova.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000003d': {
+    name: 'Podizanje ruku u Y na TRX-u',
+    instructions:
+      'Nagni se unazad držeći trake. Podigni ruke u slovo Y i uspravi telo, pa se vrati uz zategnute trake.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000003e': {
+    name: 'Izvlačenje točkićem za trbušnjake',
+    instructions:
+      'Klekni iza točkića, učvrsti trup i odguruj ga dok možeš da zadržiš položaj donjih leđa. Privuci točkić nazad.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000003f': {
+    name: 'Podizanje kolena u visu',
+    instructions:
+      'Umiri se u visu i podigni savijena kolena ka grudima. Spusti ih bez ljuljanja nogu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000040': {
+    name: 'Obrnuti trbušnjak',
+    instructions:
+      'Lezi na leđa sa savijenim kolenima. Podvuci karlicu i odigni je od poda, pa je spusti bez zamaha nogama.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000041': {
+    name: 'Podizanje trupa iz ležanja',
+    instructions:
+      'Počni na leđima sa savijenim kolenima. Podigni trup do sedećeg položaja i kontrolisano se spusti.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000042': {
+    name: 'Opružanje suprotne ruke i noge na sve četiri',
+    instructions:
+      'Sa sve četiri opruži jednu ruku i suprotnu nogu. Drži karlicu ravno i promeni stranu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000043': {
+    name: 'Kopenhaški bočni plank',
+    instructions:
+      'Osloni gornje koleno ili stopalo na klupu, a podlakticu na pod. Podigni kukove i zadrži položaj, pa promeni stranu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000044': {
+    name: 'Izdržaj uza zid',
+    instructions:
+      'Klizi niz zid dok kolena ne budu udobno savijena. Zadrži položaj sa stopalima ravno na podu i leđima uz zid.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000045': {
+    name: 'Glute bridge na jednoj nozi',
+    instructions:
+      'Osloni jedno stopalo i podigni drugo. Podigni kukove bez rotiranja karlice, pa se spusti i promeni stranu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000046': {
+    name: 'Pregib zadnje lože na klizačima',
+    instructions:
+      'Lezi sa petama na klizačima i podigni kukove. Privuci pete, pa ih odgurni uz mirnu karlicu.',
+  },
+  // Functional strength and power
+  '6c990db8-35f4-4a2d-a05f-000000000047': {
+    name: 'Guranje sanki',
+    instructions:
+      'Nagni se na ručke ispruženih ruku i guraj sanke kratkim koracima. Upiši opterećenje i distancu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000048': {
+    name: 'Vučenje sanki hodom unazad',
+    instructions:
+      'Okreni se ka sankama i zategni trake. Hodaj unazad kontrolisano i upiši opterećenje i distancu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000049': {
+    name: 'Povlačenje sanki užetom',
+    instructions:
+      'Zauzmi stabilan stav i privlači sanke naizmeničnim povlačenjem užeta. Upiši opterećenje i put koji su sanke prešle.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000004a': {
+    name: 'Nošenje vreće u zagrljaju',
+    instructions:
+      'Privij vreću visoko uz trup i hodaj ravnomernim koracima. Upiši težinu vreće i distancu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000004b': {
+    name: 'Podizanje vreće sa poda na rame',
+    instructions:
+      'Podigni vreću sa poda na butine, pa opruži kukove i prebaci je na jedno rame. Spusti je kontrolisano.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000004c': {
+    name: 'Nošenje kettlebella ispred ramena',
+    instructions:
+      'Drži kettlebell ispred ramena u rack položaju. Hodaj uspravno i ravnomerno, uz miran trup.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000004d': {
+    name: 'Nošenje kettlebella iznad glave',
+    instructions:
+      'Drži kettlebell iznad ramena sa ispruženom rukom. Hodaj polako i zadrži rebra iznad karlice.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000004e': {
+    name: 'Zamah kettlebellom jednom rukom',
+    instructions:
+      'Zabaci kettlebell između nogu i opruži kukove da zamahneš napred. Drži ramena poravnata.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000004f': {
+    name: 'Nabačaj kettlebella',
+    instructions:
+      'Pokreni pokret kukovima i vodi kettlebell uz telo. Provedi šaku oko drške tako da se teg smiri ispred ramena.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000050': {
+    name: 'Strogi potisak kettlebellom',
+    instructions:
+      'Počni sa kettlebellom ispred ramena. Potisni ga iznad glave bez savijanja kolena, pa ga vrati ispred ramena.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000051': {
+    name: 'Trzaj kettlebellom',
+    instructions:
+      'Ispravi se iz pregiba u kukovima i vodi kettlebell nagore uz telo. Provuci šaku kroz dršku i završi sa tegom iznad glave.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000052': {
+    name: 'Vetrenjača sa kettlebellom',
+    instructions:
+      'Drži kettlebell iznad glave i pomeri kukove u stranu. Klizi slobodnom rukom niz unutrašnju stranu noge dok teg ostaje iznad ramena.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000053': {
+    name: 'Čučanj i potisak bučicama',
+    instructions:
+      'Čučni sa bučicama kod ramena. Dok ustaješ, iskoristi pokret nogu da obe bučice potisneš iznad glave.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000054': {
+    name: 'Trzaj bučicom',
+    instructions:
+      'Odgurni se nogama i opruži kukove da podigneš jednu bučicu sa poda. Vodi je uz telo i prihvati iznad glave.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000055': {
+    name: 'Veslanje bučicama iz planka',
+    instructions:
+      'Koristi stabilne bučice i raširi stopala u planku. Povuci jednu bučicu dok grudi i kukovi ostaju okrenuti ka podu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000056': {
+    name: 'Čučanj i potisak šipkom',
+    instructions:
+      'Izvedi prednji čučanj sa šipkom na ramenima. Ustani i prenesi zamah iz nogu na potisak iznad glave.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000057': {
+    name: 'Nabačaj u duboki čučanj',
+    instructions:
+      'Podigni šipku sa poda i opruži kukove. Podvuci se pod šipku u prednji čučanj i ustani.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000058': {
+    name: 'Trzaj šipkom u polučučanj',
+    instructions:
+      'Uhvati šipku široko i potisni pod nogama. Prihvati je iznad glave u plitkom čučnju i uspravi se.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000059': {
+    name: 'Čučanj sa šipkom iznad glave',
+    instructions:
+      'Drži šipku iznad glave širokim hvatom i ispruženim rukama. Čučni tako da šipka ostane iznad sredine stopala i ustani bez savijanja ruku.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000005a': {
+    name: 'Izbačaj u raskorak',
+    instructions:
+      'Iz prednjeg položaja blago savij kolena, potisni šipku iznad glave i prihvati je u raskoraku. Vrati stopala kontrolisano.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000005b': {
+    name: 'Bacanje medicinke u zid iz čučnja',
+    instructions:
+      'Čučni držeći medicinku kod grudi. Ustani i baci je ka meti na zidu, pa je uhvati i pripremi se za sledeće ponavljanje.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000005c': {
+    name: 'Bacanje medicinke o pod',
+    instructions:
+      'Podigni medicinku koja ne odskače iznad glave i snažno je baci o pod. Savij kukove i kolena da je podigneš.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000005d': {
+    name: 'Rotaciono bacanje medicinke u zid',
+    instructions:
+      'Stani bočno uz zid pogodan za bacanje. Okreni stopala i kukove i baci medicinku preko tela u zid.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000005e': {
+    name: 'Skok udalj iz mesta',
+    instructions:
+      'Blago savij kukove, zamahni rukama i skoči napred sa obe noge. Meko doskoči i namesti se pre novog skoka.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000005f': {
+    name: 'Bočni klizački skok',
+    instructions:
+      'Skoči bočno sa jedne noge na drugu. Stabilizuj doskok pre nego što se odgurneš u suprotnom smeru.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000060': {
+    name: 'Kozački čučanj',
+    instructions:
+      'Stani široko i spusti se ka jednoj peti dok druga noga ostaje ispružena. Vrati se u sredinu i promeni stranu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000061': {
+    name: 'Bočni hod sa mini lastikom',
+    instructions:
+      'Stavi zatvorenu lastiku iznad kolena. Pravi kontrolisane bočne korake i drži lastiku zategnutu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000062': {
+    name: 'Podizanje na prste na jednoj nozi',
+    instructions:
+      'Osloni prednji deo jednog stopala na stepenik i pridržavaj se radi ravnoteže. Podigni i spusti petu u opsegu koji kontrolišeš.',
+  },
+  // Conditioning
+  '6c990db8-35f4-4a2d-a05f-000000000063': {
+    name: 'Trčanje sa okretima između oznaka',
+    instructions:
+      'Trči između dve označene linije i uspori pred svaki okret. Upiši ukupnu distancu i vreme.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000064': {
+    name: 'Medveđe puzanje',
+    instructions:
+      'Drži kolena tik iznad poda. Pomeraj suprotnu šaku i stopalo zajedno kratkim, kontrolisanim koracima.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000065': {
+    name: 'Hodanje na traci pod nagibom',
+    instructions:
+      'Podesi nagib i brzinu za ravnomeran hod. Upiši vreme i distancu sa trake.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000066': {
+    name: 'Dvostruki prolaz vijače',
+    instructions:
+      'Skoči dovoljno visoko da vijača dvaput prođe ispod stopala. Okreći je brzo iz ručnih zglobova i doskoči meko.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000067': {
+    name: 'Skok sa raširenim rukama i nogama',
+    instructions:
+      'Skoči u raskorak dok podižeš ruke, pa doskoči sa spojenim stopalima dok ih spuštaš.',
+  },
+  // Mobility
+  '6c990db8-35f4-4a2d-a05f-000000000068': {
+    name: 'Klizanje rukama uza zid',
+    instructions:
+      'Stani leđima blizu zida. Klizi podlakticama nagore u udobnom opsegu bez izbacivanja rebara.',
+  },
+  '6c990db8-35f4-4a2d-a05f-000000000069': {
+    name: 'Istezanje aduktora pomeranjem kukova unazad',
+    instructions:
+      'Počni na sve četiri i ispruži jednu nogu u stranu. Pomeraj kukove polako napred i nazad, pa promeni stranu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000006a': {
+    name: 'Promena položaja kukova 90/90',
+    instructions:
+      'Sedi sa savijenim kolenima i okreni oba kolena na jednu pa na drugu stranu držeći trup uspravno.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000006b': {
+    name: 'Istezanje lista uza zid',
+    instructions:
+      'Postavi jedno stopalo iza sebe i drži petu na podu dok se naginješ ka zidu. Zadrži položaj, pa promeni nogu.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000006c': {
+    name: 'Istezanje latova na klupi',
+    instructions:
+      'Klekni sa laktovima na klupi i pomeri kukove nazad. Diši dok osećaš blago istezanje duž bokova.',
+  },
+  '6c990db8-35f4-4a2d-a05f-00000000006d': {
+    name: 'Roler za grudni deo kičme',
+    instructions:
+      'Postavi roler ispod gornjih leđa i podupri glavu. Rolaj gornja leđa blagim, kratkim pokretima.',
+  },
 }
 
 const MUSCLE: Record<string, string> = {
@@ -800,6 +1352,22 @@ const EQUIPMENT: Record<string, string> = {
   band: 'lastika',
   doorway: 'vrata',
   'foam roller': 'roler',
+  'smith machine': 'Smith sprava',
+  'back extension bench': 'klupa za ekstenziju leđa',
+  GHD: 'GHD sprava',
+  'ankle strap': 'traka za članak',
+  'EZ bar': 'EZ šipka',
+  'preacher bench': 'Skot klupa',
+  'safety squat bar': 'safety bar šipka',
+  'ab wheel': 'točkić za trbušnjake',
+  wall: 'zid',
+  sliders: 'klizači',
+  sled: 'sanke',
+  strap: 'traka',
+  sandbag: 'vreća sa peskom',
+  'medicine ball': 'medicinka',
+  'slam ball': 'medicinka bez odskoka',
+  cones: 'čunjevi',
 }
 
 const TENDON_SITES: Record<string, string> = {

@@ -219,6 +219,9 @@ export const en = {
     otherRoutines: 'Other routines',
     lastWorkout: 'Last workout',
     nextInSequence: 'Up next',
+    dayOf: 'Day {day} of {total}',
+    chooseAnother: 'Choose another routine',
+    plans: 'Training plans',
     exerciseCount: '{count} exercises',
   },
   calendar: {

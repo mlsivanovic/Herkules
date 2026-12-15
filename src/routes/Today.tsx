@@ -12,9 +12,10 @@ import { WeightCheckin } from '../components/WeightCheckin'
 import { BodyCompositionCheckin } from '../components/BodyCompositionCheckin'
 import { AerobicGoal } from '../components/AerobicGoal'
 import './today.css'
-import { nextTemplateForPlan } from '../lib/programs/plans'
+import { nextTemplateForPlan, workoutSequenceSuggestion } from '../lib/programs/plans'
+import { templatesGroupedByPlan } from '../lib/programs/catalog'
 import { bcp47, displaySessionName, useT } from '../lib/i18n'
-import { capabilitiesFor } from '../lib/capabilities'
+import { capabilitiesFor, startableProgrammingForAccount } from '../lib/capabilities'
 
 export function Today() {
   const { t } = useT()
@@ -23,6 +24,7 @@ export function Today() {
     sessions,
     schedules,
     rules,
+    plans,
     templates,
     planRoutines,
     profile,
@@ -33,6 +35,26 @@ export function Today() {
   const caps = capabilitiesFor(profile)
   const today = todayKey()
   const weekStartDay = profile?.week_start ?? 'monday'
+
+  const { plans: visiblePlans, templates: visibleTemplates } = useMemo(
+    () => startableProgrammingForAccount(plans, templates, profile),
+    [plans, profile, templates],
+  )
+  const orderedPlans = useMemo(
+    () =>
+      templatesGroupedByPlan(visiblePlans, visibleTemplates, planRoutines)
+        .map((group) => group.plan)
+        .filter((plan): plan is NonNullable<typeof plan> => Boolean(plan)),
+    [planRoutines, visiblePlans, visibleTemplates],
+  )
+  const sequence = useMemo(
+    () => workoutSequenceSuggestion(visibleTemplates, sessions, planRoutines, orderedPlans),
+    [orderedPlans, planRoutines, sessions, visibleTemplates],
+  )
+  const activePlan =
+    sequence.activePlanId
+      ? visiblePlans.find((plan) => plan.id === sequence.activePlanId) ?? null
+      : null
 
   const active = sessions.find((s) => s.status === 'in_progress') ?? null
 
@@ -121,40 +143,73 @@ export function Today() {
           </span>
         </button>
       ) : caps.canStartEmptyWorkout || caps.kind === 'light' || nextUnfinishedPlanned !== null ? (
-        <button
-          type="button"
-          className="today-hero-card today-start"
-          onClick={() => {
-            if (!nextUnfinishedPlanned) {
+        <div className="today-hero-actions">
+          <button
+            type="button"
+            className="today-hero-card today-start"
+            onClick={() => {
+              if (nextUnfinishedPlanned) {
+                void navigate('/workout', {
+                  state: {
+                    templateId: nextUnfinishedPlanned.template?.id,
+                    scheduleItemId: nextUnfinishedPlanned.scheduleId,
+                    plannedDate: today,
+                  },
+                })
+                return
+              }
+              if (sequence.nextTemplate) {
+                void navigate('/workout', {
+                  state: {
+                    templateId: sequence.nextTemplate.id,
+                    planId: sequence.activePlanId ?? undefined,
+                  },
+                })
+                return
+              }
               void navigate('/workout')
-              return
-            }
-            void navigate('/workout', {
-              state: {
-                templateId: nextUnfinishedPlanned.template?.id,
-                scheduleItemId: nextUnfinishedPlanned.scheduleId,
-                plannedDate: today,
-              },
-            })
-          }}
-        >
-          <span>
-            <small className="today-hero-card__eyebrow">
-              {nextUnfinishedPlanned ? t('today.plannedToday') : t('today.title')}
-            </small>
-            <strong className="today-hero-card__title">
-              {nextUnfinishedPlanned?.template?.name ?? t('today.startWorkout')}
-            </strong>
-            <small>
-              {nextUnfinishedPlanned
-                ? t('today.startWorkout')
-                : templates.length > 0
-                  ? t('today.pickRoutineHint')
-                  : t('today.startEmptyHint')}
-            </small>
-          </span>
-          <span className="today-hero-card__play"><IconPlay width={22} height={22} /></span>
-        </button>
+            }}
+          >
+            <span>
+              <small className="today-hero-card__eyebrow">
+                {nextUnfinishedPlanned
+                  ? t('today.plannedToday')
+                  : sequence.nextTemplate
+                    ? t('startSheet.nextInSequence')
+                    : t('today.title')}
+              </small>
+              <strong className="today-hero-card__title">
+                {nextUnfinishedPlanned?.template?.name ??
+                  sequence.nextTemplate?.name ??
+                  t('today.startWorkout')}
+              </strong>
+              <small>
+                {nextUnfinishedPlanned
+                  ? t('today.startWorkout')
+                  : sequence.nextTemplate
+                    ? sequence.nextIndex !== null && sequence.planDayCount > 0
+                      ? `${t('startSheet.dayOf', {
+                          day: sequence.nextIndex + 1,
+                          total: sequence.planDayCount,
+                        })}${activePlan ? ` · ${activePlan.name}` : ''}`
+                      : t('today.startWorkout')
+                    : visibleTemplates.length > 0
+                      ? t('today.pickRoutineHint')
+                      : t('today.startEmptyHint')}
+              </small>
+            </span>
+            <span className="today-hero-card__play"><IconPlay width={22} height={22} /></span>
+          </button>
+          {(nextUnfinishedPlanned || sequence.nextTemplate) && visibleTemplates.length > 1 ? (
+            <button
+              type="button"
+              className="btn btn--small btn--ghost today-hero-alt"
+              onClick={() => void navigate('/workout')}
+            >
+              {t('startSheet.chooseAnother')}
+            </button>
+          ) : null}
+        </div>
       ) : null}
 
       <div className="section-title">{t('today.plannedToday')}</div>

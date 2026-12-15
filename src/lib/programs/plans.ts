@@ -203,64 +203,170 @@ export function applyHybridPlanMembership(input: {
   }))
 }
 
-/** Dynamic plan occurrence: only completed sessions started from a plan slot
- * advance the sequence. Skips and manually-started routines do not. */
+function sortCompletedNewestFirst(sessions: SessionDoc[]): SessionDoc[] {
+  return sessions
+    .filter((session) => session.status === 'completed')
+    .sort((a, b) => {
+      const byEnd = (b.ended_at ?? b.started_at).localeCompare(a.ended_at ?? a.started_at)
+      if (byEnd !== 0) return byEnd
+      const byStart = b.started_at.localeCompare(a.started_at)
+      return byStart || b.id.localeCompare(a.id)
+    })
+}
+
+export interface PlanSequence {
+  planId: string
+  days: TemplateRow[]
+  lastSession: SessionDoc | null
+  lastIndex: number | null
+  nextTemplate: TemplateRow | null
+  nextIndex: number | null
+}
+
+/** Resolve the rotation state for a single plan strictly by template order.
+ * Advances from the most recently completed workout belonging to this plan
+ * (whether started from the calendar or manually from a routine), skipping
+ * skipped sessions and unrelated ad-hoc workouts. */
+export function planSequenceForPlan(
+  planId: string,
+  templates: TemplateRow[],
+  sessions: SessionDoc[],
+  memberships?: PlanMembership[],
+): PlanSequence {
+  const days = sortPlanTemplates(templates, planId, memberships)
+  if (days.length === 0) {
+    return { planId, days, lastSession: null, lastIndex: null, nextTemplate: null, nextIndex: null }
+  }
+
+  const dayIndexById = new Map(days.map((template, index) => [template.id, index]))
+  const completed = sortCompletedNewestFirst(sessions)
+  const lastSession =
+    completed.find((session) => {
+      if (session.plan_id === planId) return true
+      if (session.plan_id != null) return false
+      return Boolean(session.template_id && dayIndexById.has(session.template_id))
+    }) ?? null
+
+  if (!lastSession) {
+    return {
+      planId,
+      days,
+      lastSession: null,
+      lastIndex: null,
+      nextTemplate: days[0] ?? null,
+      nextIndex: 0,
+    }
+  }
+
+  const matchedIndex = lastSession.template_id ? dayIndexById.get(lastSession.template_id) : undefined
+  if (matchedIndex !== undefined) {
+    const nextIndex = (matchedIndex + 1) % days.length
+    return {
+      planId,
+      days,
+      lastSession,
+      lastIndex: matchedIndex,
+      nextTemplate: days[nextIndex] ?? days[0] ?? null,
+      nextIndex,
+    }
+  }
+
+  // Fallback when a completed plan session references a deleted or unattached template.
+  const completedCount = completed.filter((session) => session.plan_id === planId).length
+  const nextIndex = completedCount % days.length
+  return {
+    planId,
+    days,
+    lastSession,
+    lastIndex: null,
+    nextTemplate: days[nextIndex] ?? days[0] ?? null,
+    nextIndex,
+  }
+}
+
+/** Dynamic plan occurrence: advances from the latest completed routine in the plan.
+ * Skips and unrelated ad-hoc workouts do not advance the sequence. */
 export function nextTemplateForPlan(
   planId: string,
   templates: TemplateRow[],
   sessions: SessionDoc[],
   memberships?: PlanMembership[],
 ): TemplateRow | null {
-  const days = sortPlanTemplates(templates, planId, memberships)
-  if (days.length === 0) return null
-  const completed = sessions.filter(
-    (session) => session.plan_id === planId && session.status === 'completed',
-  ).length
-  return days[completed % days.length] ?? days[0] ?? null
+  return planSequenceForPlan(planId, templates, sessions, memberships).nextTemplate
 }
 
 export interface WorkoutSequenceSuggestion {
   lastSession: SessionDoc | null
+  activePlanId: string | null
   nextTemplate: TemplateRow | null
+  nextIndex: number | null
+  planDayCount: number
 }
 
-/** Suggest the routine after the most recently completed workout in its plan.
- * Manual starts still count because the saved template identifies plan membership. */
+/** Suggest the routine after the most recently completed plan workout.
+ * Walks back past ad-hoc/empty workouts so a quick session does not lose the plan rotation.
+ * When `plans` is passed and no plan workout has been completed yet, falls back to the first plan's Day 1. */
 export function workoutSequenceSuggestion(
   templates: TemplateRow[],
   sessions: SessionDoc[],
   memberships?: PlanMembership[],
+  plans?: Pick<TrainingPlanRow, 'id'>[],
 ): WorkoutSequenceSuggestion {
-  const lastSession = sessions
-    .filter((session) => session.status === 'completed')
-    .sort((a, b) => {
-      const byTime = (b.ended_at ?? b.started_at).localeCompare(a.ended_at ?? a.started_at)
-      return byTime || b.id.localeCompare(a.id)
-    })[0] ?? null
+  const completed = sortCompletedNewestFirst(sessions)
+  const lastSession = completed[0] ?? null
+  const templateById = new Map(templates.map((template) => [template.id, template]))
 
-  if (!lastSession?.template_id) return { lastSession, nextTemplate: null }
-  const lastTemplate = templates.find((template) => template.id === lastSession.template_id)
-  if (!lastTemplate) return { lastSession, nextTemplate: null }
+  for (const session of completed) {
+    const sessionTemplate = session.template_id ? templateById.get(session.template_id) : undefined
+    const membershipPlanIds = sessionTemplate
+      ? (memberships
+          ?.filter((row) => row.template_id === sessionTemplate.id)
+          .sort((a, b) => a.position - b.position || a.plan_id.localeCompare(b.plan_id))
+          .map((row) => row.plan_id) ?? [])
+      : []
 
-  const membershipPlanIds = memberships
-    ?.filter((row) => row.template_id === lastTemplate.id)
-    .sort((a, b) => a.position - b.position || a.plan_id.localeCompare(b.plan_id))
-    .map((row) => row.plan_id) ?? []
-  const candidatePlanIds = [
-    lastSession.plan_id,
-    lastTemplate.plan_id,
-    ...membershipPlanIds,
-  ].filter((id, index, ids): id is string => Boolean(id) && ids.indexOf(id) === index)
+    const candidatePlanIds = [
+      session.plan_id,
+      sessionTemplate?.plan_id,
+      ...membershipPlanIds,
+    ].filter((id, index, ids): id is string => Boolean(id) && ids.indexOf(id) === index)
 
-  for (const planId of candidatePlanIds) {
-    const days = sortPlanTemplates(templates, planId, memberships)
-    const lastIndex = days.findIndex((template) => template.id === lastTemplate.id)
-    if (lastIndex < 0 || days.length === 0) continue
-    return {
-      lastSession,
-      nextTemplate: days[(lastIndex + 1) % days.length] ?? null,
+    for (const planId of candidatePlanIds) {
+      const seq = planSequenceForPlan(planId, templates, sessions, memberships)
+      if (!seq.nextTemplate) continue
+      if (sessionTemplate && !seq.days.some((row) => row.id === sessionTemplate.id) && session.plan_id !== planId) {
+        continue
+      }
+      return {
+        lastSession,
+        activePlanId: planId,
+        nextTemplate: seq.nextTemplate,
+        nextIndex: seq.nextIndex,
+        planDayCount: seq.days.length,
+      }
     }
   }
 
-  return { lastSession, nextTemplate: null }
+  if (plans) {
+    for (const plan of plans) {
+      const seq = planSequenceForPlan(plan.id, templates, sessions, memberships)
+      if (seq.nextTemplate) {
+        return {
+          lastSession,
+          activePlanId: plan.id,
+          nextTemplate: seq.nextTemplate,
+          nextIndex: seq.nextIndex,
+          planDayCount: seq.days.length,
+        }
+      }
+    }
+  }
+
+  return {
+    lastSession,
+    activePlanId: null,
+    nextTemplate: null,
+    nextIndex: null,
+    planDayCount: 0,
+  }
 }

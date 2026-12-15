@@ -78,6 +78,16 @@
   background: rgb(255 255 255 / 0.18);
 }
 
+.today-hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.today-hero-alt {
+  align-self: flex-start;
+}
+
 .today-checkins {
   display: flex;
   flex-direction: column;

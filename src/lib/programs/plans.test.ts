@@ -13,6 +13,7 @@ import {
   nextPlanPosition,
   nextTemplateForPlan,
   orphanHybridTemplates,
+  planSequenceForPlan,
   poolTemplates,
   sortPlanTemplates,
   templatePlanIds,
@@ -241,5 +242,91 @@ describe('dynamic plan sequence', () => {
     const suggestion = workoutSequenceSuggestion(days, [completed])
     expect(suggestion.lastSession?.name).toBe('Quick workout')
     expect(suggestion.nextTemplate).toBeNull()
+  })
+
+  it('rotates Upper/Lower routines without A/B/C/D names even after manual starts or out-of-order days', () => {
+    const ulDays = [
+      'Upper 1 — Horizontal + Strict Press',
+      'Lower 1 — Squat + Hams + Abs',
+      'Upper 2 — Incline + Vertical + Skull Crusher',
+      'Lower 2 — Hinge + Quads + Glute + Carry',
+    ].map((name, index) => template(`ul-${index}`, { name, plan_id: 'p-ul', plan_position: index }))
+
+    const doneUpper1 = {
+      ...session('s-1', 'completed', null),
+      template_id: 'ul-0',
+      started_at: '2026-12-15T10:00:00.000Z',
+      ended_at: '2026-12-15T11:00:00.000Z',
+    }
+    expect(nextTemplateForPlan('p-ul', ulDays, [doneUpper1])?.id).toBe('ul-1')
+    const afterUpper1 = workoutSequenceSuggestion(ulDays, [doneUpper1])
+    expect(afterUpper1.activePlanId).toBe('p-ul')
+    expect(afterUpper1.nextTemplate?.id).toBe('ul-1')
+    expect(afterUpper1.nextIndex).toBe(1)
+    expect(afterUpper1.planDayCount).toBe(4)
+
+    // Out-of-order completion (Upper 2) advances to Lower 2 instead of repeating Lower 1
+    const doneUpper2 = {
+      ...session('s-2', 'completed', 'p-ul'),
+      template_id: 'ul-2',
+      started_at: '2026-12-16T10:00:00.000Z',
+      ended_at: '2026-12-16T11:00:00.000Z',
+    }
+    expect(nextTemplateForPlan('p-ul', ulDays, [doneUpper1, doneUpper2])?.id).toBe('ul-3')
+
+    // Completing Lower 2 wraps cleanly back to Upper 1
+    const doneLower2 = {
+      ...session('s-3', 'completed', 'p-ul'),
+      template_id: 'ul-3',
+      started_at: '2026-12-17T10:00:00.000Z',
+      ended_at: '2026-12-17T11:00:00.000Z',
+    }
+    const seq = planSequenceForPlan('p-ul', ulDays, [doneUpper1, doneUpper2, doneLower2])
+    expect(seq.lastIndex).toBe(3)
+    expect(seq.nextIndex).toBe(0)
+    expect(seq.nextTemplate?.id).toBe('ul-0')
+  })
+
+  it('keeps the plan sequence intact across an ad-hoc workout and falls back to Day 1 when fresh', () => {
+    const ulDays = [
+      template('ul-0', { name: 'Upper 1', plan_id: 'p-ul', plan_position: 0 }),
+      template('ul-1', { name: 'Lower 1', plan_id: 'p-ul', plan_position: 1 }),
+    ]
+    const doneUpper1 = {
+      ...session('s-1', 'completed', 'p-ul'),
+      template_id: 'ul-0',
+      started_at: '2026-12-15T10:00:00.000Z',
+      ended_at: '2026-12-15T11:00:00.000Z',
+    }
+    const quickWorkout = {
+      ...session('s-quick', 'completed', null),
+      name: 'Quick core',
+      started_at: '2026-12-16T10:00:00.000Z',
+      ended_at: '2026-12-16T10:20:00.000Z',
+    }
+    const afterQuick = workoutSequenceSuggestion(ulDays, [doneUpper1, quickWorkout])
+    expect(afterQuick.lastSession?.id).toBe('s-quick')
+    expect(afterQuick.activePlanId).toBe('p-ul')
+    expect(afterQuick.nextTemplate?.id).toBe('ul-1')
+
+    const fresh = workoutSequenceSuggestion(ulDays, [], undefined, [{ id: 'p-ul' }])
+    expect(fresh.activePlanId).toBe('p-ul')
+    expect(fresh.nextTemplate?.id).toBe('ul-0')
+    expect(fresh.nextIndex).toBe(0)
+  })
+
+  it('does not let a shared routine completed under another plan advance a different plan', () => {
+    const shared = template('shared', { name: 'Push' })
+    const other = template('other', { name: 'Pull' })
+    const memberships = [
+      { plan_id: 'p1', template_id: 'shared', position: 0 },
+      { plan_id: 'p1', template_id: 'other', position: 1 },
+      { plan_id: 'p2', template_id: 'shared', position: 0 },
+    ]
+    const doneInP2 = {
+      ...session('s-p2', 'completed', 'p2'),
+      template_id: 'shared',
+    }
+    expect(nextTemplateForPlan('p1', [shared, other], [doneInP2], memberships)?.id).toBe('shared')
   })
 })

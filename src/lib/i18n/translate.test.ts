@@ -40,6 +40,10 @@ describe('t', () => {
     )
     expect(t('starters.count', { count: 8 }, 'en')).toBe('8 programs')
     expect(t('starters.hide', undefined, 'sr')).toBe('Sakrij')
+    expect(t('startSheet.dayOf', { day: 2, total: 4 }, 'en')).toBe('Day 2 of 4')
+    expect(t('startSheet.dayOf', { day: 2, total: 4 }, 'sr')).toBe('Dan 2 od 4')
+    expect(t('startSheet.chooseAnother', undefined, 'sr')).toBe('Izaberi drugu rutinu')
+    expect(t('startSheet.plans', undefined, 'sr')).toBe('Planovi treninga')
   })
 
   it('translates plan-delete routine prompt', () => {

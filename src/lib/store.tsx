@@ -125,6 +125,7 @@ import {
   nextPlanPosition,
   planBySourceKey,
   sortPlanTemplates,
+  templatePlanIds,
 } from './programs/plans'
 import { cloneRoutine } from './cloneRoutine'
 import { buildProgramUpgrade } from './programs/recipe'
@@ -272,6 +273,7 @@ export interface TemplateItemInput {
 
 export interface StartSessionInput {
   templateId?: string | null
+  planId?: string | null
   scheduleItemId?: string | null
   plannedDate?: string | null
   name?: string
@@ -1806,6 +1808,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (skipped) await actionsRef.current?.deleteSession(skipped.id)
         }
         const stamp = nowIso()
+        const memberPlanIds = template
+          ? templatePlanIds(template.id, all.planRoutines, template.plan_id)
+          : []
+        const sessionPlanId =
+          occurrencePlanId ??
+          (input.planId && all.plans.some((row) => row.id === input.planId) ? input.planId : null) ??
+          (memberPlanIds.length === 1 ? memberPlanIds[0] ?? null : null)
         const plan = occurrencePlanId
           ? all.plans.find((row) => row.id === occurrencePlanId) ?? null
           : null
@@ -1865,7 +1874,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ended_at: null,
           notes: null,
           rpe: null,
-          plan_id: occurrencePlanId,
+          plan_id: sessionPlanId,
           cycle_week: currentCycleWeek,
           is_deload: deload,
           created_at: stamp,

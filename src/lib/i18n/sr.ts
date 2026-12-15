@@ -221,6 +221,9 @@ export const sr: Messages = {
     otherRoutines: 'Ostale rutine',
     lastWorkout: 'Poslednji trening',
     nextInSequence: 'Sledeći po redosledu',
+    dayOf: 'Dan {day} od {total}',
+    chooseAnother: 'Izaberi drugu rutinu',
+    plans: 'Planovi treninga',
     exerciseCount: '{count} vežbi',
   },
   calendar: {

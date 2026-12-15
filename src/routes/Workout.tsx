@@ -36,13 +36,14 @@ import { restTimerEnabled, useRestTimer } from '../lib/restTimer'
 import { useIntervalTimer } from '../lib/intervalTimer'
 import { useScreenWakeLock } from '../lib/wakeLock'
 import { templatesGroupedByPlan } from '../lib/programs/catalog'
-import { workoutSequenceSuggestion } from '../lib/programs/plans'
+import { planSequenceForPlan, workoutSequenceSuggestion } from '../lib/programs/plans'
 import { displaySessionName, useT } from '../lib/i18n'
 import { capabilitiesFor, startableProgrammingForAccount } from '../lib/capabilities'
 import './workout.css'
 
 interface StartState {
   templateId?: string | null
+  planId?: string | null
   scheduleItemId?: string | null
   plannedDate?: string | null
 }
@@ -167,6 +168,7 @@ export function Workout() {
       try {
         await store.startSession({
           templateId: startState.templateId ?? null,
+          planId: startState.planId ?? null,
           scheduleItemId: startState.scheduleItemId ?? null,
           plannedDate: startState.plannedDate ?? null,
         })
@@ -467,6 +469,7 @@ export function Workout() {
                     setConflict(false)
                     await store.startSession({
                       templateId: startState?.templateId ?? null,
+                      planId: startState?.planId ?? null,
                       scheduleItemId: startState?.scheduleItemId ?? null,
                       plannedDate: startState?.plannedDate ?? null,
                     })
@@ -501,25 +504,36 @@ function StartScreen({ onStarted, error }: { onStarted(): void; error: string | 
     () => startableProgrammingForAccount(store.plans, store.templates, store.profile),
     [store.plans, store.templates, store.profile],
   )
-  const sequence = useMemo(
-    () => workoutSequenceSuggestion(visibleTemplates, store.sessions, store.planRoutines),
-    [store.planRoutines, store.sessions, visibleTemplates],
+  const rawGroups = useMemo(
+    () => templatesGroupedByPlan(visiblePlans, visibleTemplates, store.planRoutines),
+    [store.planRoutines, visiblePlans, visibleTemplates],
   )
+  const sequence = useMemo(
+    () =>
+      workoutSequenceSuggestion(
+        visibleTemplates,
+        store.sessions,
+        store.planRoutines,
+        rawGroups.map((group) => group.plan).filter((plan): plan is NonNullable<typeof plan> => Boolean(plan)),
+      ),
+    [rawGroups, store.planRoutines, store.sessions, visibleTemplates],
+  )
+  const activePlan =
+    sequence.activePlanId
+      ? visiblePlans.find((plan) => plan.id === sequence.activePlanId) ?? null
+      : null
   const routineGroups = useMemo(() => {
-    const nextId = sequence.nextTemplate?.id
-    return templatesGroupedByPlan(visiblePlans, visibleTemplates, store.planRoutines)
+    const activeId = sequence.activePlanId
+    return [...rawGroups]
+      .sort((a, b) => Number(b.plan?.id === activeId) - Number(a.plan?.id === activeId))
       .map((group) => ({
         ...group,
-        templates: [...group.templates].sort(
-          (a, b) => Number(b.id === nextId) - Number(a.id === nextId),
-        ),
+        nextTemplateId: group.plan
+          ? planSequenceForPlan(group.plan.id, visibleTemplates, store.sessions, store.planRoutines)
+              .nextTemplate?.id ?? null
+          : null,
       }))
-      .sort(
-        (a, b) =>
-          Number(b.templates.some((template) => template.id === nextId)) -
-          Number(a.templates.some((template) => template.id === nextId)),
-      )
-  }, [sequence.nextTemplate?.id, store.planRoutines, visiblePlans, visibleTemplates])
+  }, [rawGroups, sequence.activePlanId, store.planRoutines, store.sessions, visibleTemplates])
 
   function start(input: Parameters<typeof store.startSession>[0]) {
     setBusy(true)
@@ -554,23 +568,45 @@ function StartScreen({ onStarted, error }: { onStarted(): void; error: string | 
           </p>
         ) : null}
         {sequence.lastSession ? (
-          <div className="card workout-start-sequence">
+          <p className="start-sheet__last" style={{ margin: 0 }}>
+            <span>{t('startSheet.lastWorkout')}</span>
+            <strong>{displaySessionName(sequence.lastSession.name)}</strong>
+          </p>
+        ) : null}
+        {sequence.nextTemplate ? (
+          <button
+            type="button"
+            className="workout-start-next"
+            disabled={busy}
+            onClick={() =>
+              start({
+                templateId: sequence.nextTemplate?.id ?? null,
+                planId: sequence.activePlanId ?? null,
+              })
+            }
+          >
             <span>
-              <small>{t('startSheet.lastWorkout')}</small>
-              <strong>{displaySessionName(sequence.lastSession.name)}</strong>
+              <small>
+                {t('startSheet.nextInSequence')}
+                {sequence.nextIndex !== null && sequence.planDayCount > 0
+                  ? ` · ${t('startSheet.dayOf', {
+                      day: sequence.nextIndex + 1,
+                      total: sequence.planDayCount,
+                    })}`
+                  : ''}
+                {activePlan ? ` · ${activePlan.name}` : ''}
+              </small>
+              <strong>{sequence.nextTemplate.name}</strong>
             </span>
-            {sequence.nextTemplate ? (
-              <span>
-                <small>{t('startSheet.nextInSequence')}</small>
-                <strong>{sequence.nextTemplate.name}</strong>
-              </span>
-            ) : null}
-          </div>
+            <span className="workout-start-next__play" aria-hidden="true">
+              <IconPlay width={20} height={20} />
+            </span>
+          </button>
         ) : null}
         {caps.canStartEmptyWorkout ? (
           <button
             type="button"
-            className="btn btn--primary btn--block"
+            className={`btn btn--block${sequence.nextTemplate ? '' : ' btn--primary'}`}
             disabled={busy}
             onClick={() => start({})}
           >
@@ -605,35 +641,50 @@ function StartScreen({ onStarted, error }: { onStarted(): void; error: string | 
                 : t('routines.unassigned')}
           </div>
           <div className="stack">
-            {group.templates.map((template) => (
-              <button
-                key={template.id}
-                type="button"
-                className={`card exercise-card workout-start-routine${
-                  template.id === sequence.nextTemplate?.id
-                    ? ' workout-start-routine--recommended'
-                    : ''
-                }`}
-                disabled={busy}
-                onClick={() => start({ templateId: template.id })}
-              >
-                <span className="row row--between">
-                  <strong>{template.name}</strong>
-                  <span className="row row--wrap workout-start-routine__badges">
-                    {template.id === sequence.nextTemplate?.id ? (
-                      <span className="badge badge--in-progress">
-                        {t('startSheet.nextInSequence')}
+            {group.templates.map((template, index) => {
+              const isNext = group.plan
+                ? template.id === group.nextTemplateId
+                : template.id === sequence.nextTemplate?.id
+              return (
+                <button
+                  key={template.id}
+                  type="button"
+                  className={`card exercise-card workout-start-routine${
+                    isNext ? ' workout-start-routine--recommended' : ''
+                  }`}
+                  disabled={busy}
+                  onClick={() =>
+                    start({
+                      templateId: template.id,
+                      planId: group.plan?.id ?? null,
+                    })
+                  }
+                >
+                  <span className="row row--between">
+                    <span className="workout-start-routine__title">
+                      {group.plan ? (
+                        <span className="workout-start-routine__step" aria-hidden="true">
+                          {index + 1}
+                        </span>
+                      ) : null}
+                      <strong>{template.name}</strong>
+                    </span>
+                    <span className="row row--wrap workout-start-routine__badges">
+                      {isNext ? (
+                        <span className="badge badge--in-progress">
+                          {t('startSheet.nextInSequence')}
+                        </span>
+                      ) : null}
+                      <span className="badge badge--neutral">
+                        {t('routines.exerciseCount', {
+                          count: store.templateItems.filter((i) => i.template_id === template.id).length,
+                        })}
                       </span>
-                    ) : null}
-                    <span className="badge badge--neutral">
-                      {t('routines.exerciseCount', {
-                        count: store.templateItems.filter((i) => i.template_id === template.id).length,
-                      })}
                     </span>
                   </span>
-                </span>
-              </button>
-            ))}
+                </button>
+              )
+            })}
           </div>
         </Fragment>
       ))}

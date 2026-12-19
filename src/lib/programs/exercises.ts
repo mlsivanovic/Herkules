@@ -94,7 +94,8 @@ export const SYS = {
   suitcaseHold: '11111111-1111-4111-8111-111111111242',
   chestSupportedTBarRow: '6c990db8-35f4-4a2d-a05f-00000000000b',
   neutralGripLatPulldown: '6c990db8-35f4-4a2d-a05f-000000000015',
+  overheadCableTricepsExtension: '6c990db8-35f4-4a2d-a05f-00000000001c',
   bayesianCableCurl: '6c990db8-35f4-4a2d-a05f-00000000001d',
+  ropeHammerCurl: '6c990db8-35f4-4a2d-a05f-00000000001e',
   cableGluteKickback: '6c990db8-35f4-4a2d-a05f-000000000020',
-  ezBarSkullCrusher: '6c990db8-35f4-4a2d-a05f-00000000002e',
 } as const

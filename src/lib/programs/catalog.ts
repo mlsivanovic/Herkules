@@ -72,8 +72,8 @@ export const STARTER_PROGRAMS: StarterProgram[] = [
     planName: UPPER_LOWER_PLAN_NAME,
     planNotes: UPPER_LOWER_PLAN_NOTES,
     equipment: 'gym',
-    durationMin: 45,
-    durationMax: 60,
+    durationMin: 50,
+    durationMax: 65,
     templates: UPPER_LOWER_TEMPLATES,
   },
   {

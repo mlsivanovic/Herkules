@@ -23,6 +23,7 @@ export interface ProgramTempo {
 
 export interface ProgramItem {
   exerciseId: string
+  backupExerciseId?: string | null
   plannedSets: number
   reps?: [number, number]
   durationS?: [number, number]
@@ -152,7 +153,7 @@ export function buildProgramRows(input: {
         const rir = item.rir ?? null
         items.push({
           id: input.newId(), template_id: templateId, exercise_id: item.exerciseId,
-          backup_exercise_id: null,
+          backup_exercise_id: item.backupExerciseId ?? null,
           position: globalPosition++, planned_sets: item.plannedSets,
           target_weight_kg: item.targetWeightKg ?? null,
           target_reps: reps?.[1] ?? null,
@@ -201,6 +202,7 @@ const BLOCK_RECIPE_FIELDS = [
 
 const ITEM_RECIPE_FIELDS = [
   'exercise_id',
+  'backup_exercise_id',
   'position',
   'planned_sets',
   'target_weight_kg',

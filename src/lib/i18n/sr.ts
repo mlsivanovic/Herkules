@@ -336,7 +336,7 @@ export const sr: Messages = {
     upperLower: {
       name: 'Upper / Lower 4 dana',
       blurb:
-        'Balansirani gore/dole za snagu i hipertrofiju (2× nedeljno po mišiću). Pogodan za uzastopne dane, priprema tetive lakta, Bayesian Cable Curl i EZ-Bar Skull Crusher. ~45–60 min.',
+        'Balansirani gore/dole za snagu i hipertrofiju (2× nedeljno glavne grupe). Pogodan za uzastopne dane, priprema tetive lakta, Bayesian Cable Curl i Overhead Cable Triceps Extension. ~50–65 min.',
     },
     foundations: {
       name: 'Osnove 3 dana',

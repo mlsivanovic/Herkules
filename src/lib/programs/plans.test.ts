@@ -248,7 +248,7 @@ describe('dynamic plan sequence', () => {
     const ulDays = [
       'Upper 1 — Horizontal + Strict Press',
       'Lower 1 — Squat + Hams + Abs',
-      'Upper 2 — Incline + Vertical + Skull Crusher',
+      'Upper 2 — Incline + Vertical + Arms',
       'Lower 2 — Hinge + Quads + Glute + Carry',
     ].map((name, index) => template(`ul-${index}`, { name, plan_id: 'p-ul', plan_position: index }))
 

@@ -3,25 +3,25 @@ import { controlled, withFlatItems, type ProgramTemplate } from './recipe'
 
 export const UPPER_LOWER_PROGRAM_TAG = 'Program: Upper / Lower 4-day'
 export const UPPER_LOWER_SOURCE_KEY = 'upper-lower-4-day'
-export const UPPER_LOWER_SOURCE_VERSION = 1
+export const UPPER_LOWER_SOURCE_VERSION = 2
 export const UPPER_LOWER_PLAN_NAME = 'Upper / Lower 4-day'
 export const UPPER_LOWER_PLAN_NOTES =
-  'Balanced 4-day upper/lower for strength, hypertrophy, and joint longevity. Allows back-to-back days without overlapping lower-back or upper-body fatigue. Includes elbow-friendly arm prep, Bayesian Cable Curl, and EZ-Bar Skull Crusher. Deload every 5–6 weeks (50–60% sets at RPE 6).'
+  'Balanced 4-day upper/lower for strength, hypertrophy, and joint longevity. Allows back-to-back days without overlapping lower-back or upper-body fatigue. Includes elbow- and triceps-friendly arm work (Overhead Cable Triceps Extension, Triceps Pushdown, Bayesian Cable Curl, and slow Hammer Curl) plus pre-session tendon prep. Deload every 5–6 weeks (50–60% sets at RPE 6).'
 
 const DAY_RULES =
-  'Log ramp-up sets as warm-ups so every planned set is a true working set. Compounds at RPE 7–8 (RIR 1–3); isolations at RPE 8–9 (RIR 0–2). Double progression: add load only after all working sets reach the top of the rep range cleanly. Deload every 5–6 weeks.'
+  'Log ramp-up sets as warm-ups so every planned set is a true working set. Compounds at RPE 7–8 (RIR 2–3); isolations at RPE 8–9 (RIR 1–2). Double progression: add load only after all working sets reach the top of the rep range cleanly. Deload every 5–6 weeks.'
 
 export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
   {
     slot: 'A',
     name: 'Upper 1 — Horizontal + Strict Press',
-    notes: `${UPPER_LOWER_PROGRAM_TAG} A\n\nHorizontal push/pull, standalone strict press, vertical pull, side delts, Bayesian curl, and triceps. ~50–60 min.\n${DAY_RULES}`,
+    notes: `${UPPER_LOWER_PROGRAM_TAG} A\n\nTendon prep, horizontal push/pull, standalone strict press, vertical pull, side delts, Bayesian curl, and Overhead Cable Triceps Extension. ~55–65 min.\n${DAY_RULES}`,
     blocks: [
       {
-        key: 'warmup',
-        role: 'warmup',
+        key: 'tendon_prep',
+        role: 'tendon',
         format: 'straight',
-        notes: 'Shoulder cuff prep plus isometric biceps/elbow analgesia before pulling or curling.',
+        notes: 'Shoulder cuff prep plus isometric biceps/elbow analgesia before pulling or curling. Tracked as tendon work so load progression is logged.',
         items: [
           {
             exerciseId: SYS.externalRotation,
@@ -56,17 +56,19 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.dumbbellBenchPress,
+            backupExerciseId: SYS.barbellBenchPress,
             plannedSets: 3,
             reps: [6, 10],
             rpe: [7, 8],
-            rir: [1, 2],
+            rir: [2, 3],
             restSeconds: 45,
             loadIncrementKg: 2,
             tempo: controlled(2, 1, 1, 0),
-            notes: 'Do 2–3 short ramp-up warm-up sets first so all 3 logged sets are real working sets. Elbows 30–60° from torso; Barbell Bench is an allowed swap.',
+            notes: 'Do 2–3 short ramp-up warm-up sets first so all 3 logged sets are real working sets. Elbows 30–60° from torso; Barbell Bench is wired as backup.',
           },
           {
             exerciseId: SYS.machineRow,
+            backupExerciseId: SYS.chestSupportedRow,
             plannedSets: 3,
             reps: [8, 10],
             rpe: [8, 9],
@@ -85,14 +87,15 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.strictPress,
+            backupExerciseId: SYS.dbShoulderPress,
             plannedSets: 3,
             reps: [5, 8],
             rpe: [8, 9],
             rir: [1, 2],
             restSeconds: 150,
-            loadIncrementKg: 2.5,
+            loadIncrementKg: 1.25,
             tempo: controlled(2, 0, 1, 0),
-            notes: 'Keep standalone (not supersetted with pull-ups) so trunk and CNS stay fresh. Use 2.5 kg micro-jumps once all 3 sets hit 8 clean reps; ribs down, no leg drive.',
+            notes: 'Keep standalone (not supersetted with pull-ups) so trunk and CNS stay fresh. Use small 1.25–2.5 kg jumps once all 3 sets hit 8 clean reps; ribs down, no leg drive.',
           },
         ],
       },
@@ -103,6 +106,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.latPulldown,
+            backupExerciseId: SYS.neutralGripLatPulldown,
             plannedSets: 3,
             reps: [8, 12],
             rpe: [8, 9],
@@ -110,7 +114,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             restSeconds: 90,
             loadIncrementKg: 2.5,
             tempo: controlled(3, 0, 1, 1),
-            notes: 'Use a neutral/parallel handle when available — kinder to the inner elbow and distal biceps tendon. Pull elbows down to ribs and control the top stretch.',
+            notes: 'Use a neutral/parallel handle when available (Neutral-Grip Lat Pulldown is wired as backup) — kinder to the inner elbow and distal biceps tendon. Pull elbows down to ribs and control the top stretch.',
           },
         ],
       },
@@ -123,18 +127,20 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.cableLateralRaise,
+            backupExerciseId: SYS.lateralRaise,
             plannedSets: 3,
             reps: [12, 15],
             rpe: [8, 9],
-            rir: [0, 1],
+            rir: [1, 2],
             restSeconds: 30,
             sideMode: 'per_side',
             loadIncrementKg: 1.25,
             tempo: controlled(2, 0, 1, 1),
-            notes: 'Low pulley, slight lean away. Lead with the elbow up to shoulder height and push close to failure on the final set.',
+            notes: 'Low pulley, slight lean away. Lead with the elbow up to shoulder height and keep controlled tension through every rep.',
           },
           {
             exerciseId: SYS.bayesianCableCurl,
+            backupExerciseId: SYS.ropeHammerCurl,
             plannedSets: 3,
             reps: [12, 15],
             rpe: [8, 9],
@@ -143,7 +149,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             sideMode: 'per_side',
             loadIncrementKg: 1.25,
             tempo: controlled(3, 0, 1, 0),
-            notes: 'Tendon-smart setup for the inner elbow: start lighter, use a slow 3 s eccentric, keep wrists neutral, and avoid snapping into a dead-locked elbow at the bottom. Take a smaller step forward if the stretch flares the tendon (pain ≤ 3/10, no worse next morning).',
+            notes: 'Tendon-smart setup for the inner elbow: start lighter, use a slow 3 s eccentric, keep wrists neutral, and avoid snapping into a dead-locked elbow at the bottom. Swap to Rope Hammer Curl (backup) if the deep stretch flares the tendon.',
           },
         ],
       },
@@ -153,15 +159,16 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         format: 'straight',
         items: [
           {
-            exerciseId: SYS.tricepsPushdown,
+            exerciseId: SYS.overheadCableTricepsExtension,
+            backupExerciseId: SYS.singleArmCableTricepsExtension,
             plannedSets: 3,
-            reps: [12, 15],
+            reps: [10, 15],
             rpe: [8, 9],
-            rir: [0, 1],
+            rir: [1, 2],
             restSeconds: 60,
             loadIncrementKg: 2.5,
-            tempo: controlled(2, 0, 1, 1),
-            notes: 'Targets lateral and medial heads while keeping elbows comfortable. Single-Arm Cable Triceps Extension is an allowed swap.',
+            tempo: controlled(3, 0, 1, 0),
+            notes: 'Placed on Upper 1 (away from dips) for long-head triceps growth without skull-crusher elbow shear. Use a rope or dual handles, slow 3 s eccentric, and stop in a comfortable pain-free stretch; swap to Single-Arm Cable Triceps Extension if the triceps tendon feels tight.',
           },
         ],
       },
@@ -170,7 +177,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
   {
     slot: 'B',
     name: 'Lower 1 — Squat + Hams + Abs',
-    notes: `${UPPER_LOWER_PROGRAM_TAG} B\n\nBack squat, low-fatigue hamstrings & quads, basketball groin/adductor protection, calves, and dynamic abs. ~45–55 min.\n${DAY_RULES}`,
+    notes: `${UPPER_LOWER_PROGRAM_TAG} B\n\nBack squat, low-fatigue hamstrings & quads, groin/adductor protection, calves, and dynamic abs. ~45–55 min.\n${DAY_RULES}`,
     blocks: [
       {
         key: 'warmup',
@@ -182,9 +189,18 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             plannedSets: 2,
             reps: [10, 10],
             rpe: [4, 5],
-            restSeconds: 30,
+            restSeconds: 20,
             tempo: controlled(2, 0, 1, 0),
             notes: 'Groove squat depth, hip opening, and ankle tracking before touching the bar.',
+          },
+          {
+            exerciseId: SYS.gluteBridge,
+            plannedSets: 2,
+            reps: [12, 12],
+            rpe: [4, 5],
+            restSeconds: 20,
+            tempo: controlled(2, 1, 1, 1),
+            notes: 'Wake up glutes and hip extension before loading squats.',
           },
         ],
       },
@@ -195,14 +211,15 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.barbellBackSquat,
+            backupExerciseId: SYS.hackSquat,
             plannedSets: 3,
-            reps: [5, 6],
+            reps: [5, 8],
             rpe: [7, 8],
             rir: [2, 3],
             restSeconds: 180,
             loadIncrementKg: 2.5,
             tempo: controlled(3, 1, 1, 0),
-            notes: 'Log short ramp-up sets as warm-ups (e.g. 60×8, 85×4, 100×2) so all 3 logged sets are true working sets. Option: 1×5 top set + 2×6–8 back-off sets at −10%.',
+            notes: 'Log short ramp-up sets as warm-ups (~50%×8, 75%×4, 90%×2) so all 3 logged sets are true working sets. Option: 1×5 top set + 2×6–8 back-off sets at −10%. Hack Squat is wired as backup.',
           },
         ],
       },
@@ -215,10 +232,11 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.seatedLegCurl,
+            backupExerciseId: SYS.lyingLegCurl,
             plannedSets: 3,
             reps: [8, 12],
             rpe: [8, 9],
-            rir: [0, 1],
+            rir: [1, 2],
             restSeconds: 30,
             loadIncrementKg: 2.5,
             tempo: controlled(3, 0, 1, 1),
@@ -229,11 +247,11 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             plannedSets: 3,
             reps: [10, 12],
             rpe: [8, 9],
-            rir: [0, 1],
+            rir: [1, 2],
             restSeconds: 75,
             loadIncrementKg: 2.5,
             tempo: controlled(3, 0, 1, 1),
-            notes: 'Targets rectus femoris (under-stimulated by squats). Full controlled extension with a brief squeeze; push close to failure.',
+            notes: 'Targets rectus femoris (under-stimulated by squats). Full controlled extension with a brief squeeze; keep 1–2 clean reps in reserve.',
           },
         ],
       },
@@ -251,7 +269,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             restSeconds: 60,
             loadIncrementKg: 2.5,
             tempo: controlled(2, 1, 1, 1),
-            notes: 'Fast setup, zero axial fatigue. Strengthens inner thighs for lateral cuts in basketball and groin-strain prevention.',
+            notes: 'Fast setup, zero axial fatigue. Strengthens inner thighs for lateral cuts / court sports and groin-strain prevention.',
           },
         ],
       },
@@ -264,17 +282,19 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.standingCalfRaise,
+            backupExerciseId: SYS.seatedCalfRaise,
             plannedSets: 3,
             reps: [10, 12],
             rpe: [8, 9],
-            rir: [0, 1],
+            rir: [1, 2],
             restSeconds: 30,
             loadIncrementKg: 5,
             tempo: controlled(2, 2, 1, 1),
-            notes: 'Straight-knee raises train both gastrocnemius and soleus (no seated calf raise needed). Pause 1–2 s in the deep bottom stretch every rep.',
+            notes: 'Straight-knee raises train both gastrocnemius and soleus. Pause 1–2 s in the deep bottom stretch every rep.',
           },
           {
             exerciseId: SYS.cableCrunch,
+            backupExerciseId: SYS.hangingLegRaise,
             plannedSets: 3,
             reps: [10, 15],
             rpe: [8, 9],
@@ -282,7 +302,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             restSeconds: 60,
             loadIncrementKg: 2.5,
             tempo: controlled(2, 0, 1, 1),
-            notes: 'Dynamic spinal flexion for rectus abdominis: curl ribs toward pelvis without pulling with the arms. Hanging Leg Raise is an allowed swap.',
+            notes: 'Dynamic spinal flexion for rectus abdominis: curl ribs toward pelvis without pulling with the arms. Hanging Leg Raise is wired as backup.',
           },
         ],
       },
@@ -290,14 +310,14 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
   },
   {
     slot: 'C',
-    name: 'Upper 2 — Incline + Vertical + Skull Crusher',
-    notes: `${UPPER_LOWER_PROGRAM_TAG} C\n\nIncline press, weighted pull-up, weighted dip, horizontal row (1:1 push/pull), EZ-Bar Skull Crusher, slow Hammer Curl, and rear/side delts. ~50–60 min.\n${DAY_RULES}`,
+    name: 'Upper 2 — Incline + Vertical + Arms',
+    notes: `${UPPER_LOWER_PROGRAM_TAG} C\n\nTendon prep, incline press, weighted pull-up, weighted dip, horizontal row, elbow-friendly Triceps Pushdown, slow Hammer Curl, and rear/side delts. ~55–65 min.\n${DAY_RULES}`,
     blocks: [
       {
-        key: 'warmup',
-        role: 'warmup',
+        key: 'tendon_prep',
+        role: 'tendon',
         format: 'straight',
-        notes: 'Shoulder cuff prep plus isometric biceps/elbow analgesia before pull-ups and curls.',
+        notes: 'Shoulder cuff prep plus isometric biceps/elbow analgesia before pull-ups and curls. Tracked as tendon work so load progression is logged.',
         items: [
           {
             exerciseId: SYS.externalRotation,
@@ -332,6 +352,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.inclineDbBench,
+            backupExerciseId: SYS.chestPressMachine,
             plannedSets: 3,
             reps: [8, 10],
             rpe: [8, 9],
@@ -343,6 +364,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
           },
           {
             exerciseId: SYS.pullUp,
+            backupExerciseId: SYS.neutralGripPullUp,
             plannedSets: 3,
             reps: [5, 8],
             rpe: [7, 8],
@@ -350,7 +372,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             restSeconds: 120,
             loadIncrementKg: 2.5,
             tempo: controlled(3, 0, 1, 0),
-            notes: 'Use neutral/parallel handles when available to protect the inner elbow and distal biceps tendon. Log ONLY added weight (0 for BW). Lower with control — never drop or jerk out of the bottom.',
+            notes: 'Use neutral/parallel handles when available (Neutral-Grip Pull-Up is wired as backup) to protect the inner elbow and distal biceps tendon. Log ONLY added weight (0 for BW). Lower with control — never drop or jerk out of the bottom.',
           },
         ],
       },
@@ -359,21 +381,23 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         role: 'assistance',
         format: 'superset',
         restAfterRoundS: 90,
-        notes: 'Weighted Dip → 45 s → Seated Cable Row → 90 s → repeat. Balances push/pull 1:1.',
+        notes: 'Weighted Dip (2 sets) → 45 s → Seated Cable Row (3 sets) → 90 s → repeat. Keeps triceps/elbows fresh while maintaining strong upper-back balance.',
         items: [
           {
             exerciseId: SYS.dip,
-            plannedSets: 3,
+            backupExerciseId: SYS.chestPressMachine,
+            plannedSets: 2,
             reps: [8, 12],
             rpe: [8, 9],
             rir: [1, 2],
             restSeconds: 45,
             loadIncrementKg: 2.5,
             tempo: controlled(3, 0, 1, 0),
-            notes: 'Log ONLY added weight (0 for BW). Slight forward lean, comfortable stable shoulder depth, smooth lockout.',
+            notes: '2 hard sets after incline pressing keeps triceps tendons and elbows fresh (add a 3rd set only if joints feel 100%). Log ONLY added weight (0 for BW); slight forward lean, controlled depth.',
           },
           {
             exerciseId: SYS.seatedCableRow,
+            backupExerciseId: SYS.chestSupportedTBarRow,
             plannedSets: 3,
             reps: [8, 12],
             rpe: [8, 9],
@@ -381,7 +405,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             restSeconds: 90,
             loadIncrementKg: 2.5,
             tempo: controlled(3, 0, 1, 1),
-            notes: 'Gives upper back a second weekly horizontal pull (1:1 push-to-pull balance). Keep wrists neutral and pull with elbows to spare the inner elbow. Chest-Supported T-Bar Row is an allowed swap.',
+            notes: 'Gives upper back a second weekly horizontal pull. Keep wrists neutral and pull with elbows to spare the inner elbow. Chest-Supported T-Bar Row is wired as backup.',
           },
         ],
       },
@@ -390,21 +414,23 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         role: 'assistance',
         format: 'superset',
         restAfterRoundS: 75,
-        notes: 'EZ-Bar Skull Crusher → 30 s → Hammer Curl → 75 s → repeat.',
+        notes: 'Triceps Pushdown → 30 s → Hammer Curl → 75 s → repeat.',
         items: [
           {
-            exerciseId: SYS.ezBarSkullCrusher,
+            exerciseId: SYS.tricepsPushdown,
+            backupExerciseId: SYS.singleArmCableTricepsExtension,
             plannedSets: 3,
-            reps: [8, 12],
+            reps: [12, 15],
             rpe: [8, 9],
             rir: [1, 2],
             restSeconds: 30,
             loadIncrementKg: 2.5,
-            tempo: controlled(3, 0, 1, 0),
-            notes: 'EZ-bar angled grip is far kinder to the medial elbow than a straight bar. Lower slightly behind the head for full long-head triceps stretch, slow 3 s eccentric; stay in 8–12 reps without grinding.',
+            tempo: controlled(2, 0, 1, 1),
+            notes: 'Elbow- and triceps-tendon friendly finish after dips (replaces skull crushers). Keep elbows pinned to ribs and avoid snapping at lockout; Single-Arm Cable Triceps Extension is wired as backup.',
           },
           {
             exerciseId: SYS.hammerCurl,
+            backupExerciseId: SYS.ropeHammerCurl,
             plannedSets: 3,
             reps: [10, 12],
             rpe: [8, 9],
@@ -412,7 +438,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             restSeconds: 75,
             loadIncrementKg: 2,
             tempo: controlled(3, 0, 1, 0),
-            notes: 'Heavy Slow Resistance (HSR) style for the distal biceps tendon: slow 3 s lowering, neutral wrists, zero body swing. Prefer clean 10–12 reps over heavy ego 6s while the elbow tendon heals.',
+            notes: 'Heavy Slow Resistance (HSR) style for the distal biceps tendon: slow 3 s lowering, neutral wrists, zero body swing. Prefer clean 10–12 reps over heavy ego 6s.',
           },
         ],
       },
@@ -425,26 +451,28 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.reverseFlyMachine,
+            backupExerciseId: SYS.facePull,
             plannedSets: 3,
             reps: [12, 15],
             rpe: [8, 9],
-            rir: [0, 1],
+            rir: [1, 2],
             restSeconds: 20,
             loadIncrementKg: 2.5,
             tempo: controlled(2, 0, 1, 1),
-            notes: 'Move from rear delts and shoulder blades without shrugging. Face Pull is an allowed swap.',
+            notes: 'Move from rear delts and shoulder blades without shrugging. Face Pull is wired as backup.',
           },
           {
             exerciseId: SYS.cableLateralRaise,
+            backupExerciseId: SYS.lateralRaise,
             plannedSets: 3,
             reps: [12, 15],
             rpe: [8, 9],
-            rir: [0, 1],
+            rir: [1, 2],
             restSeconds: 60,
             sideMode: 'per_side',
             loadIncrementKg: 1.25,
             tempo: controlled(2, 0, 1, 1),
-            notes: 'Second weekly side-delt session (6 direct sets/week total). Controlled lowering; push close to failure.',
+            notes: 'Second weekly side-delt session (6 direct sets/week total). Controlled lowering; leave 1–2 clean reps in reserve.',
           },
         ],
       },
@@ -453,7 +481,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
   {
     slot: 'D',
     name: 'Lower 2 — Hinge + Quads + Glute + Carry',
-    notes: `${UPPER_LOWER_PROGRAM_TAG} D\n\nHinge (RDL or 6-week Trap Bar block), low-fatigue quads, glute kickback, calves, and loaded carry. ~45–55 min.\n${DAY_RULES}`,
+    notes: `${UPPER_LOWER_PROGRAM_TAG} D\n\nHinge (RDL or 6-week Trap Bar block), low-fatigue quads (or unilateral split squat backup), glute kickback, calves, and loaded carry. ~50–60 min.\n${DAY_RULES}`,
     blocks: [
       {
         key: 'warmup',
@@ -465,9 +493,18 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             plannedSets: 2,
             reps: [10, 10],
             rpe: [4, 5],
-            restSeconds: 30,
+            restSeconds: 20,
             tempo: controlled(2, 0, 2, 0),
             notes: 'Prime hamstring tension and a neutral braced spine before loading the bar.',
+          },
+          {
+            exerciseId: SYS.gluteBridge,
+            plannedSets: 2,
+            reps: [12, 12],
+            rpe: [4, 5],
+            restSeconds: 20,
+            tempo: controlled(2, 1, 1, 1),
+            notes: 'Activate glutes and posterior chain before hinging.',
           },
         ],
       },
@@ -478,6 +515,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.romanianDeadlift,
+            backupExerciseId: SYS.trapBarDeadlift,
             plannedSets: 3,
             reps: [6, 8],
             rpe: [7, 8],
@@ -485,7 +523,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             restSeconds: 150,
             loadIncrementKg: 2.5,
             tempo: controlled(3, 1, 1, 0),
-            notes: 'Log ramp-up sets as warm-ups (e.g. 60×8, 100×4) so all 3 logged sets are real working sets. Trap Bar rotation: run RDL for 6 weeks, then swap to Trap Bar Deadlift (3×5–6) for 6 weeks — during Trap Bar blocks, add 2–3 sets of Seated Leg Curl after Leg Press.',
+            notes: 'Log ramp-up sets as warm-ups (~50%×8, 80%×4) so all 3 logged sets are real working sets. Trap Bar Deadlift is wired as backup for 6-week rotation blocks (during Trap Bar blocks, add 2–3 sets of Seated Leg Curl after Leg Press). Use straps if grip is fatigued after Upper 2.',
           },
         ],
       },
@@ -496,6 +534,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.legPress,
+            backupExerciseId: SYS.bulgarianSplitSquat,
             plannedSets: 3,
             reps: [8, 10],
             rpe: [8, 9],
@@ -503,7 +542,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             restSeconds: 120,
             loadIncrementKg: 5,
             tempo: controlled(3, 0, 1, 0),
-            notes: 'Second weekly quad compound with minimal lower-back fatigue after hinging. Hack Squat or Bulgarian Split Squat are allowed swaps.',
+            notes: 'Second weekly quad compound with minimal lower-back fatigue after hinging. Bulgarian Split Squat is wired as backup for unilateral hip/knee stability (Hack Squat is another solid option).',
           },
         ],
       },
@@ -519,19 +558,20 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             plannedSets: 3,
             reps: [10, 12],
             rpe: [8, 9],
-            rir: [0, 1],
+            rir: [1, 2],
             restSeconds: 30,
             sideMode: 'per_side',
             loadIncrementKg: 2.5,
             tempo: controlled(2, 0, 1, 1),
-            notes: 'Swap directly for your gym’s Kick Back Machine if preferred — same role: fast setup, strong glute work, zero lower-back fatigue. Keep pelvis square with a brief squeeze at lockout.',
+            notes: 'Swap directly for a Kick Back Machine if available — same role: fast setup, strong glute work, zero lower-back fatigue. Keep pelvis square with a brief squeeze at lockout.',
           },
           {
             exerciseId: SYS.standingCalfRaise,
+            backupExerciseId: SYS.seatedCalfRaise,
             plannedSets: 3,
             reps: [10, 12],
             rpe: [8, 9],
-            rir: [0, 1],
+            rir: [1, 2],
             restSeconds: 60,
             loadIncrementKg: 5,
             tempo: controlled(2, 2, 1, 1),
@@ -546,6 +586,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
         items: [
           {
             exerciseId: SYS.suitcaseCarry,
+            backupExerciseId: SYS.farmerCarry,
             plannedSets: 3,
             distanceM: [30, 40],
             rpe: [7, 8],
@@ -553,7 +594,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             sideMode: 'per_side',
             loadIncrementKg: 2,
             tempo: controlled(1, 0, 1, 0),
-            notes: 'Anti-lateral core stability and grip; stay tall without leaning. Farmer Carry is an allowed swap. Keep wrists neutral if the inner elbow feels tight.',
+            notes: 'Anti-lateral core stability and grip; stay tall without leaning. Farmer Carry is wired as backup. Keep wrists neutral if the inner elbow feels tight.',
           },
           {
             exerciseId: SYS.deadHang,
@@ -562,7 +603,7 @@ export const UPPER_LOWER_TEMPLATES: ProgramTemplate[] = withFlatItems([
             rpe: [5, 6],
             restSeconds: 60,
             tempo: controlled(0, 0, 0, 0),
-            notes: 'Elbow-tendon check: keep light active scapular engagement (avoid dropping hard into a passive hang). Skip or shorten if the inner elbow / distal biceps flares up.',
+            notes: 'Elbow-tendon check: keep light active scapular engagement (avoid dropping hard into a passive hang). Skip or shorten if grip/elbow is fatigued from Upper 2 or the inner elbow flares up.',
           },
         ],
       },

@@ -1,11 +1,11 @@
-// Today dashboard: active workout, today's plan, quick start, week snapshot.
+// Today dashboard: workout actions, week snapshot, and check-ins.
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import { formatDateLong, startOfWeek, todayKey } from '../lib/dates'
 import { occurrencesInRange, type ScheduleRef } from '../lib/recurrence'
 import { workoutStreak } from '../lib/metrics'
-import { EmptyState, Loader, StatusBadge } from '../components/ui'
+import { Loader } from '../components/ui'
 import { IconPlay } from '../components/Icons'
 import { TendonCheckin } from '../components/TendonCheckin'
 import { WeightCheckin } from '../components/WeightCheckin'
@@ -29,8 +29,6 @@ export function Today() {
     planRoutines,
     profile,
     ready,
-    skipOccurrence,
-    unskipOccurrence,
   } = useStore()
   const caps = capabilitiesFor(profile)
   const today = todayKey()
@@ -77,9 +75,6 @@ export function Today() {
 
   const doneToday = sessions.filter(
     (s) => s.status === 'completed' && (s.planned_date ?? s.started_at.slice(0, 10)) === today,
-  )
-  const skippedToday = sessions.filter(
-    (s) => s.status === 'skipped' && (s.planned_date ?? s.started_at.slice(0, 10)) === today,
   )
   const nextUnfinishedPlanned =
     plannedToday.find((entry) => !doneToday.some((s) => s.schedule_item_id === entry.scheduleId)) ??
@@ -226,85 +221,6 @@ export function Today() {
           ) : null}
         </div>
       ) : null}
-
-      <div className="section-title">{t('today.plannedToday')}</div>
-      {plannedToday.length === 0 && doneToday.length === 0 && skippedToday.length === 0 ? (
-        <EmptyState title={t('today.nothingTitle')} hint={t('today.nothingHint')} />
-      ) : (
-        <div className="stack">
-          {plannedToday.map((entry) => {
-            const alreadyDone = doneToday.some((s) => s.schedule_item_id === entry.scheduleId)
-            const skipped = skippedToday.find((s) => s.schedule_item_id === entry.scheduleId)
-            return (
-              <div key={entry.scheduleId} className="card row row--between">
-                <span>
-                  <strong>{entry.template?.name ?? t('today.workout')}</strong>{' '}
-                  {alreadyDone ? (
-                    <StatusBadge status="completed" />
-                  ) : skipped ? (
-                    <StatusBadge status="skipped" />
-                  ) : (
-                    <StatusBadge status="planned" />
-                  )}
-                </span>
-                {!alreadyDone && !active ? (
-                  <span className="row">
-                    <button
-                      type="button"
-                      className="btn btn--small btn--primary"
-                      onClick={() =>
-                        void navigate('/workout', {
-                          state: {
-                            templateId: entry.template?.id,
-                            scheduleItemId: entry.scheduleId,
-                            plannedDate: today,
-                          },
-                        })
-                      }
-                    >
-                      {t('common.start')}
-                    </button>
-                    {skipped ? (
-                      <button
-                        type="button"
-                        className="btn btn--small"
-                        onClick={() => void unskipOccurrence(skipped.id)}
-                      >
-                        {t('common.undoSkip')}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn--small"
-                        onClick={() => void skipOccurrence(entry.scheduleId, today)}
-                      >
-                        {t('common.skip')}
-                      </button>
-                    )}
-                  </span>
-                ) : null}
-              </div>
-            )
-          })}
-          {doneToday
-            .filter((s) => !plannedToday.some((p) => p.scheduleId === s.schedule_item_id))
-            .map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className="card exercise-card"
-                onClick={() => void navigate(`/history/${s.id}`)}
-              >
-                <span className="row row--between">
-                  <span>
-                    <strong>{displaySessionName(s.name)}</strong> <StatusBadge status="completed" />
-                  </span>
-                  <small className="muted">{t('today.review')}</small>
-                </span>
-              </button>
-            ))}
-        </div>
-      )}
 
       <div className="section-title">{t('today.checkins')}</div>
       <div className="today-checkins">

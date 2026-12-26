@@ -1,0 +1,37 @@
+.ai {
+  max-width: 42rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.ai .row > label,
+.ai .row > button {
+  flex: 1;
+  min-width: 0;
+}
+.ai .input {
+  margin-top: 0.3rem;
+  font-size: 1rem;
+}
+.ai summary,
+.ai label.row {
+  cursor: pointer;
+  padding-block: 0.7rem;
+  min-height: var(--control-h);
+}
+.ai input[type='checkbox'] {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex-shrink: 0;
+}
+.ai p {
+  white-space: pre-wrap;
+}
+.ai .btn {
+  white-space: normal;
+  height: auto;
+}
+.ai-readiness {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}

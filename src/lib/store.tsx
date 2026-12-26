@@ -1,3 +1,4 @@
+import { revised, type Change, type Program } from './ai'
 // Store: the offline-first data layer. Every mutation writes the IndexedDB
 // mirror first and queues an idempotent outbox op; a debounced sync pushes
 // ops (parents before children, deletes children before parents) and pulls
@@ -272,6 +273,7 @@ export interface TemplateItemInput {
 }
 
 export interface StartSessionInput {
+  adjustments?: Change[]
   templateId?: string | null
   planId?: string | null
   scheduleItemId?: string | null
@@ -311,6 +313,7 @@ export interface StoreData {
 }
 
 export interface StoreActions {
+  applyCoach(changes: Change[], program?: Program): Promise<void>
   syncNow(): Promise<void>
   refreshIfOnline(): void
 
@@ -1761,6 +1764,80 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       // ------------------------------------------------------------ sessions
 
+      async applyCoach(changes, program) {
+        const owner = await readProfile()
+        if (!owner || !capabilitiesFor(owner).canImportExport)
+          throw new Error(t('errors.lightNoImportExport'))
+        const all = await readAll()
+        const stamp = nowIso()
+        const writes: { store: StoreName; row: object }[] = []
+        const ops: OutboxOp[] = []
+        const add = (store: StoreName, table: SyncTable, row: object) => {
+          writes.push({ store, row })
+          ops.push(upsert(table, row))
+        }
+        for (const row of revised(changes, all.templateItems, all.templates, stamp))
+          add('templateItems', 'template_items', row)
+        if (program) {
+          const base = { owner_id: owner.id, created_at: stamp, updated_at: stamp, notes: null }
+          const plan: TrainingPlanRow = { ...base, id: newId(), name: program.name }
+          add('plans', 'training_plans', plan)
+          program.days.forEach((day, index) => {
+            const routine: TemplateRow = {
+              ...base,
+              id: newId(),
+              name: day.name,
+              plan_id: null,
+              plan_position: 0,
+            }
+            add('templates', 'workout_templates', routine)
+            add(
+              'planRoutines',
+              'plan_routines',
+              membershipRow({
+                ownerId: owner.id,
+                planId: plan.id,
+                templateId: routine.id,
+                position: index,
+                now: stamp,
+              }),
+            )
+            day.items.forEach((a, position) => {
+              if (
+                !all.exercises.some(
+                  (e) =>
+                    e.id === a.exercise.id &&
+                    !e.is_archived &&
+                    e.measurement === a.exercise.measurement,
+                )
+              )
+                throw new Error(t('ai.invalid'))
+              const row: TemplateItemRow = {
+                id: newId(),
+                template_id: routine.id,
+                exercise_id: a.exercise.id,
+                backup_exercise_id: null,
+                position,
+                planned_sets: a.sets,
+                target_weight_kg: a.kg ?? null,
+                target_duration_s: a.seconds ?? null,
+                target_reps: a.reps ?? null,
+                target_distance_m: a.meters ?? null,
+                rest_seconds: null,
+                notes: null,
+                tempo: null,
+                superset_group: null,
+                block_role: a.exercise.category === 'cardio' ? 'cardio' : 'gym',
+                created_at: stamp,
+                updated_at: stamp,
+              }
+              add('templateItems', 'template_items', row)
+            })
+          })
+        }
+        await commit(writes, ops)
+      },
+
       async startSession(input) {
         const caps = capabilitiesFor(await readProfile())
         if (!caps.canStartEmptyWorkout && !input.templateId && !input.scheduleItemId) {
@@ -1788,6 +1865,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               .filter((i) => i.template_id === template.id)
               .sort((a, b) => a.position - b.position)
           : []
+        if (input.adjustments) {
+          if (
+            !caps.canImportExport ||
+            !template ||
+            all.sessions.some((x) => x.status === 'in_progress')
+          )
+            throw new Error(t('ai.invalid'))
+          for (const row of revised(input.adjustments, items, all.templates, nowIso())) {
+            items[items.findIndex((i) => i.id === row.id)] = row
+          }
+        }
         const usedBlockIds = new Set(
           items.map((item) => item.block_id).filter((id): id is string => Boolean(id)),
         )

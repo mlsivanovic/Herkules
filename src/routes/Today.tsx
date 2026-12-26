@@ -106,6 +106,21 @@ export function Today() {
           <h1>{firstName ? t('today.hi', { name: firstName }) : t('today.title')}</h1>
           <small className="muted">{formatDateLong(today)}</small>
         </div>
+        {caps.canImportExport && (
+          <button
+            className="btn"
+            onClick={() =>
+              void navigate('/ai', {
+                state: {
+                  target: nextUnfinishedPlanned?.template?.id ?? sequence.nextTemplate?.id,
+                  schedule: nextUnfinishedPlanned?.scheduleId,
+                },
+              })
+            }
+          >
+            {t('ai.title')}
+          </button>
+        )}
       </div>
 
       <div className="today-stats" aria-label={t('today.title')}>

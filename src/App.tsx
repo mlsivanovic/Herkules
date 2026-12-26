@@ -1,3 +1,4 @@
+import { AiCoach } from './routes/AiCoach'
 import { lazy, Suspense } from 'react'
 import { HashRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
@@ -74,6 +75,7 @@ export default function App() {
                 <Route element={<RequireAuth />}>
                   <Route element={<AppLayout />}>
                     <Route index element={<Today />} />
+                    <Route path="/ai" element={<AiCoach />} />
                     <Route path="/calendar" element={<Calendar />} />
                     <Route path="/routines" element={<DenyLight><Routines /></DenyLight>} />
                     <Route path="/routines/:id" element={<DenyLight><RoutineEditor /></DenyLight>} />

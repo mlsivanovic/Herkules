@@ -55,6 +55,23 @@ describe('AI coach', () => {
     expect(q.prompt).toContain('[50,7')
     expect(q.prompt).not.toMatch(/PRIVATE|1234/)
   })
+  it('limits a workout review to the selected session and includes only explicit memory', () => {
+    const session = model.sessions[0]
+    const data = {
+      ...model,
+      sessions: [
+        { ...session, id: 'a' },
+        { ...session, id: 'b', rpe: 9 },
+      ],
+    }
+    const input = { ...draft, mode: 'session' as const, target: 'a' }
+    const without = generate(data, input, 'en', 'one')
+    const withMemory = generate(data, input, 'en', 'two', [{ summary: 'earlier advice' }])
+    expect(without.prompt).not.toContain('earlier advice')
+    expect(withMemory.prompt).toContain('earlier advice')
+    expect(withMemory.prompt).not.toContain('"rpe":9')
+    expect(withMemory.prompt).toContain('[50,7')
+  })
   it('previews and revises only selected fields without mutating templates', () => {
     const { changes } = parseAnswer(reply([{ slot: 1, sets: 2, kg: 52.5, reps: 8 }]), q)
     expect(revised(changes, q.slots, model.templates, 'now')[0]).toMatchObject({

@@ -92,3 +92,13 @@ Automated tests cover the acceptance criteria; a few things are still worth a hu
 2. Deploy a change and confirm the **Update available** toast appears on the next visit, and that tapping *Update* reloads the new version.
 3. Direct-open a deep hash route (e.g. `https://…/Herkules/#/calendar`) — no 404.
 4. Airplane-mode a real device: start a workout, log sets, finish, reopen the app — data intact and marked *Pending sync* until back online.
+
+## AI Coach
+
+Open Today → AI Coach for the rolling weekly comparison, progression suggestions and possible plateaus. Copy or share a prompt, then paste the assistant's full response back for review. The optional memory checkbox includes excerpts and results from up to three saved reviews. Inspect the preview before sharing.
+
+Sync is opt-in per device and uploads goals, constraints and saved reviews to your Herkules account. Turning it off hides synced reviews on that device and leaves server copies intact. Draft prompts and daily readiness stay local. No AI provider is called directly. See [ChatGPT integration prerequisites](docs/chatgpt-readiness.md).
+
+## License
+
+Herkules source code is available under the [MIT License](LICENSE). Third-party materials retain their own licenses.

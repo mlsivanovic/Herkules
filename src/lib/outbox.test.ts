@@ -52,6 +52,16 @@ describe('collapse', () => {
 })
 
 describe('flush plan', () => {
+  it('syncs the coach profile and deletes a discarded review without replaying it', () => {
+    const profile = op({ kind: 'upsert', table: 'ai_entries', row: { id: 'profile' } })
+    const review = op({ kind: 'upsert', table: 'ai_entries', row: { id: 'review' } })
+    const discard = op({ kind: 'delete', table: 'ai_entries', id: 'review' })
+    expect(planFlush([profile, review, discard])).toEqual([
+      { kind: 'upsert', table: 'ai_entries', rows: [profile.row], seqs: [profile.seq] },
+      { kind: 'delete', table: 'ai_entries', ids: ['review'], seqs: [review.seq, discard.seq] },
+    ])
+  })
+
   it('orders upserts parents before children and deletes children before parents', () => {
     const plan = planFlush([
       upsertSet('set-1', 60),

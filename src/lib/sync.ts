@@ -4,6 +4,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type {
   AerobicActivityRow,
+  AiEntryRow,
   BodyMeasureRow,
   BodyWeightRow,
   ExerciseRow,
@@ -88,7 +89,9 @@ export async function flushOutbox(client: SupabaseClient): Promise<number> {
         }
       }
     } else if (batch.kind === 'upsert') {
-      const onConflict = batch.table === 'plan_routines' ? 'plan_id,template_id' : 'id'
+      const onConflict = batch.table === 'plan_routines'
+        ? 'plan_id,template_id'
+        : batch.table === 'ai_entries' ? 'owner_id,id' : 'id'
       let rows = batch.rows.map(sanitizeRow)
       if (batch.table === 'session_heart_rate') {
         // Older builds could queue rows without valid samples; drop them so they never block sync.
@@ -105,8 +108,8 @@ export async function flushOutbox(client: SupabaseClient): Promise<number> {
         { onConflict },
       )
       if (error) {
-        // Heart rate waits in the outbox until its migration is applied.
-        if (batch.table === 'session_heart_rate' && isMissingTable(error)) continue
+        // Optional tables wait in the outbox until their migrations are applied.
+        if ((batch.table === 'session_heart_rate' || batch.table === 'ai_entries') && isMissingTable(error)) continue
         if (
           batch.table === 'workout_sessions' &&
           error.code === '23505' &&
@@ -119,7 +122,7 @@ export async function flushOutbox(client: SupabaseClient): Promise<number> {
     } else {
       const { error } = await client.from(batch.table).delete().in('id', batch.ids)
       if (error) {
-        if (batch.table === 'session_heart_rate' && isMissingTable(error)) continue
+        if ((batch.table === 'session_heart_rate' || batch.table === 'ai_entries') && isMissingTable(error)) continue
         throw new SyncError(`Sync failed on ${batch.table}: ${error.message}`)
       }
     }
@@ -147,6 +150,7 @@ export interface ServerSnapshot {
   bodyWeights: BodyWeightRow[]
   bodyMeasures: BodyMeasureRow[]
   checkins: TendonCheckinRow[]
+  aiEntries: AiEntryRow[] | null
   aerobicActivities: AerobicActivityRow[]
   sessionComments: SessionCommentRow[]
   /** Sample count per session with server heart rate; null if the table is missing. */
@@ -174,6 +178,20 @@ function normalizeSession(row: NestedSession): SessionDoc {
   }
 }
 
+// A truncated snapshot would delete earlier reviews during reconciliation.
+async function fetchAiEntries(client: SupabaseClient, owner: string): Promise<AiEntryRow[] | null> {
+  const rows: AiEntryRow[] = []
+  while (true) {
+    const { data, error } = await client.from('ai_entries').select('*').eq('owner_id', owner)
+      .order('id').range(rows.length, rows.length + 199)
+    if (isMissingTable(error)) return null
+    if (error) throw new SyncError(`Pull failed: ${error.message}`)
+    if (!data?.length) return rows
+    rows.push(...(data as AiEntryRow[]))
+    if (data.length < 200) return rows
+  }
+}
+
 export async function fetchSnapshot(client: SupabaseClient): Promise<ServerSnapshot> {
   const { data: sessionData } = await client.auth.getSession()
   const uid = sessionData.session?.user.id
@@ -192,6 +210,7 @@ export async function fetchSnapshot(client: SupabaseClient): Promise<ServerSnaps
     weightsRes,
     measuresRes,
     checkinsRes,
+    aiEntries,
     aerobicRes,
   ] = await Promise.all([
     client.from('profiles').select('*').eq('id', uid).maybeSingle(),
@@ -213,6 +232,7 @@ export async function fetchSnapshot(client: SupabaseClient): Promise<ServerSnaps
       .eq(owned(), uid)
       .order('recorded_on', { ascending: false })
       .order('site'),
+    fetchAiEntries(client, uid),
     client.from('aerobic_activities').select('*').eq(owned(), uid).order('recorded_on', { ascending: false }),
   ])
 
@@ -271,6 +291,7 @@ export async function fetchSnapshot(client: SupabaseClient): Promise<ServerSnaps
     bodyWeights: (weightsRes.data as BodyWeightRow[]) ?? [],
     bodyMeasures: (measuresRes.data as BodyMeasureRow[]) ?? [],
     checkins: (checkinsRes.data as TendonCheckinRow[]) ?? [],
+    aiEntries,
     aerobicActivities: (aerobicRes.data as AerobicActivityRow[]) ?? [],
     sessionComments: (commentsRes.data as SessionCommentRow[]) ?? [],
     heartRateCounts: heartRateRes.error

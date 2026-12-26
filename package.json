@@ -2,6 +2,7 @@
   "name": "herkules",
   "private": true,
   "version": "1.2.2",
+  "license": "MIT",
   "type": "module",
   "description": "Herkules — offline-first workout logging PWA (strength, cardio, mobility)",
   "scripts": {

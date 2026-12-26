@@ -1,3 +1,4 @@
+import { capabilitiesFor } from '../lib/capabilities'
 import { HeartRateProgress } from '../components/HeartRateMetrics'
 // Progress: totals, streak, adherence, combined body/volume trends, muscle sets,
 // personal records and per-exercise trend charts.
@@ -212,6 +213,11 @@ export function Progress() {
           ) : (
             <p className="muted">{t('progress.noSets')}</p>
           )}
+      {capabilitiesFor(profile).canImportExport && (
+        <button type="button" className="btn" onClick={() => void navigate('/ai', { state: { mode: 'exercise', target: selected.id } })}>
+          {t('ai.exercise')}
+        </button>
+      )}
           <ul className="history-list">
             {selectedProgress.slice(0, 5).map((row) => (
               <li key={row.sessionId} className="row row--between">

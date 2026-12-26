@@ -445,6 +445,14 @@ export interface SessionHeartRateRow {
   updated_at?: string
 }
 
+export interface AiEntryRow {
+  id: string
+  owner_id: string
+  kind: 'profile' | 'review'
+  payload: Record<string, unknown>
+  updated_at: string
+}
+
 /** Tables that can appear in the sync outbox. */
 export type SyncTable =
   | 'profiles'
@@ -464,6 +472,7 @@ export type SyncTable =
   | 'body_measure_entries'
   | 'tendon_checkins'
   | 'aerobic_activities'
+  | 'ai_entries'
   | 'session_heart_rate'
 
 export type OutboxOp =

@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import {
+  trainingInsights,
+  trackedTargets,
+  targetProgress,
+  type Target,
+} from '../lib/trainingInsights'
+import { useMemo, useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Clipboard } from '@capacitor/clipboard'
 import { Share } from '@capacitor/share'
@@ -6,7 +12,7 @@ import { Capacitor } from '@capacitor/core'
 import { useStore } from '../lib/store'
 import { getMeta, setMeta } from '../lib/db'
 import { capabilitiesFor } from '../lib/capabilities'
-import { todayKey } from '../lib/dates'
+import { todayKey, toDateKey } from '../lib/dates'
 import { useT } from '../lib/i18n'
 import { displayExerciseName } from '../lib/i18n/catalog'
 import {
@@ -21,8 +27,18 @@ import {
 import { Loader } from '../components/ui'
 import './ai.css'
 
-type Review = { date: string; mode: Mode; answer: string; applied: string[]; done: boolean }
+type Review = {
+  id?: string
+  since?: string
+  targets?: Target[]
+  date: string
+  mode: Mode
+  answer: string
+  applied: string[]
+  done: boolean
+}
 type State = {
+  cloud?: boolean
   draft: Draft
   request?: Request
   answer: string
@@ -40,7 +56,7 @@ function Panel({ storage }: { storage: string }) {
   const s = useStore()
   const { t, locale } = useT()
   const navigate = useNavigate()
-  const origin = useLocation().state as { target?: string; schedule?: string } | null
+  const origin = useLocation().state as { mode?: Mode; target?: string; schedule?: string } | null
   const [state, set] = useState<State>()
   const [message, say] = useState('')
   const [busy, lock] = useState(false)
@@ -49,34 +65,113 @@ function Panel({ storage }: { storage: string }) {
   const [selected, select] = useState<number[]>([])
   const field = useRef<HTMLTextAreaElement>(null)
   const today = todayKey()
+  const insights = useMemo(() => trainingInsights(s, today), [s, today])
+  const [memory, include] = useState(false)
+  const [profileEdit, editProfile] = useState<Pick<Draft, 'goal' | 'limits'>>()
+  const [picks, pick] = useState<string[]>([])
+  const mode = origin?.mode
+  const target = origin?.target
+
   useEffect(() => {
     let alive = true
     void getMeta<State>(storage)
       .then((old) => {
-        if (alive)
-          set(
-            old ?? {
-              draft: {
-                mode: 'weekly',
-                days: 35,
-                goal: '',
-                limits: '',
-                question: '',
-                target: '',
-              },
-              history: [],
-              answer: '',
+        if (alive) {
+          const loaded: State = old ?? {
+            draft: {
+              mode: 'weekly',
+              days: 35,
+              goal: '',
+              limits: '',
+              question: '',
+              target: '',
             },
-          )
+            history: [],
+            answer: '',
+          }
+          if (!loaded.request && mode && target)
+            loaded.draft = { ...loaded.draft, mode, target, question: '' }
+          set(loaded)
+        }
       })
       .catch(() => say(t('ai.failed')))
     return () => {
       alive = false
     }
-  }, [storage, today, t])
+  }, [storage, mode, target, t])
   if (!state) return message ? <p>{message}</p> : <Loader />
   const st = state
-  const { draft: d, request: q, answer, history } = st
+  const { request: q, answer, cloud } = st
+  const entries = s.aiEntries.filter((a) => a.owner_id === s.profile?.id)
+  const remote = entries.find((a) => a.kind === 'profile')?.payload
+  const profile =
+    cloud && typeof remote?.goal === 'string' && typeof remote.limits === 'string'
+      ? { goal: remote.goal, limits: remote.limits }
+      : undefined
+  const d = { ...st.draft, ...profile, ...profileEdit }
+  const history = cloud
+    ? entries
+        .filter((a) => a.kind === 'review')
+        .flatMap((a) => {
+          const h = a.payload as Partial<Review>
+          if (
+            !h.mode ||
+            !modes.includes(h.mode) ||
+            typeof h.date !== 'string' ||
+            typeof h.answer !== 'string' ||
+            !Array.isArray(h.applied) ||
+            !h.applied.every((v) => typeof v === 'string') ||
+            (h.since !== undefined && typeof h.since !== 'string') ||
+            (h.targets !== undefined &&
+              (!Array.isArray(h.targets) ||
+                !h.targets.every(
+                  (v) => v && typeof v.slot === 'string' && typeof v.exercise === 'string',
+                )))
+          )
+            return []
+          return [{ ...h, id: a.id } as Review]
+        })
+        .sort((a, b) => (b.since ?? b.date).localeCompare(a.since ?? a.date))
+    : st.history
+  const tracked = (h: Review) => targetProgress(h.targets ?? [], s.sessions, h.since ?? h.date)
+  async function toggleSync() {
+    lock(true)
+    try {
+      if (!cloud) {
+        const local = st.history.map((h) => ({ ...h, id: h.id ?? crypto.randomUUID() }))
+        await setMeta(storage, { ...st, history: local })
+        set({ ...st, history: local })
+        if (!remote) await s.saveAiEntry('profile', { goal: d.goal, limits: d.limits })
+        for (const h of local) await s.saveAiEntry('review', h, h.id)
+      }
+      editProfile(undefined)
+      update({ cloud: !cloud, history: [], draft: d })
+    } catch {
+      say(t('ai.failed'))
+    } finally {
+      lock(false)
+    }
+  }
+  async function record(h: Review) {
+    if (cloud) await s.saveAiEntry('review', h, h.id)
+    return cloud ? [] : [h, ...history]
+  }
+  async function changeReview(h: Review, remove = false) {
+    try {
+      if (cloud) {
+        if (remove && h.id) await s.deleteAiEntry(h.id)
+        else await s.saveAiEntry('review', { ...h, done: !h.done }, h.id)
+      } else
+        update({
+          history: remove
+            ? history.filter((x) => x !== h)
+            : history.map((x) => (h === x ? { ...x, done: !x.done } : x)),
+        })
+    } catch {
+      say(t('ai.failed'))
+    }
+  }
+
   function update(p: Partial<State>) {
     const next = { ...st, ...p }
     set(next)
@@ -87,19 +182,41 @@ function Panel({ storage }: { storage: string }) {
     update({ draft: { ...d, ...p } })
   }
   const choices =
-    d.mode === 'exercise'
-      ? s.exercises
-          .filter((e) => !e.is_archived)
-          .map((e) => ({ id: e.id, name: displayExerciseName(e, locale) }))
-      : d.mode === 'review'
-        ? s.plans
-        : d.mode === 'adapt'
-          ? s.templates.filter((r) => !r.locked && !r.assigned_by)
-          : null
+    d.mode === 'session'
+      ? s.sessions
+          .filter((x) => x.status === 'completed')
+          .sort((a, b) => b.started_at.localeCompare(a.started_at))
+          .map((x) => ({ id: x.id, name: toDateKey(new Date(x.started_at)) + ' · ' + x.name }))
+      : d.mode === 'exercise'
+        ? s.exercises
+            .filter((e) => !e.is_archived)
+            .map((e) => ({ id: e.id, name: displayExerciseName(e, locale) }))
+        : d.mode === 'review'
+          ? s.plans
+          : d.mode === 'adapt'
+            ? s.templates.filter((r) => !r.locked && !r.assigned_by)
+            : null
   const valid =
     (!choices || choices.some((c) => c.id === d.target)) &&
     (d.mode !== 'ask' || !!d.question.trim())
-  const request = q ?? generate(s, d, locale, code)
+  const request =
+    q ??
+    generate(
+      s,
+      d,
+      locale,
+      code,
+      memory
+        ? history.slice(0, 3).map((h) => ({
+            date: h.date,
+            mode: h.mode,
+            summary: h.answer.split('```')[0].slice(0, 650),
+            applied: h.applied,
+            done: h.done,
+            results: tracked(h),
+          }))
+        : [],
+    )
   const enabled = valid && (!['review', 'adapt'].includes(d.mode) || request.slots.length > 0)
   async function send(share = false) {
     update({
@@ -110,6 +227,7 @@ function Panel({ storage }: { storage: string }) {
           ? origin.schedule
           : undefined,
     })
+    include(false)
     renew(crypto.randomUUID().slice(0, 8))
     window.scrollTo(0, 0)
     try {
@@ -154,7 +272,7 @@ function Panel({ storage }: { storage: string }) {
   const temporary = request.mode === 'adapt'
   const changes = parsed?.changes ?? []
   const chosen = changes.filter((_, i) => selected.includes(i))
-  const labels = changes.map(({ item, sets, kg, reps }) =>
+  const label = ({ item, sets, kg, reps }: (typeof changes)[number]) =>
     [
       s.templates.find((r) => r.id === item.template_id)?.name,
       s.exercises.find((e) => e.id === item.exercise_id)?.name,
@@ -171,13 +289,39 @@ function Panel({ storage }: { storage: string }) {
       kg !== undefined ? (item.target_weight_kg ?? '–') + ' → ' + kg + ' kg' : '',
     ]
       .filter(Boolean)
-      .join(' · '),
-  )
+      .join(' · ')
+  const labels = changes.map(label)
+  async function advance() {
+    const selectedChanges = insights.progression.filter((x) => picks.includes(x.item.id))
+    lock(true)
+    try {
+      await s.applyCoach(selectedChanges)
+      update({
+        history: await record({
+          id: crypto.randomUUID(),
+          date: today,
+          since: new Date().toISOString(),
+          mode: 'exercise',
+          answer: t('ai.why'),
+          applied: selectedChanges.map(label),
+          done: false,
+          targets: trackedTargets(selectedChanges),
+        }),
+      })
+      pick([])
+      say(t('ai.saved'))
+    } catch {
+      say(t('ai.failed'))
+    } finally {
+      lock(false)
+    }
+  }
   const active = s.sessions.some((x) => x.status === 'in_progress')
   async function save(apply: boolean) {
     if (!q || busy) return
     lock(true)
     try {
+      const since = new Date().toISOString()
       if (apply) {
         if (temporary) {
           if (q.date !== today || active) throw Error()
@@ -198,7 +342,16 @@ function Panel({ storage }: { storage: string }) {
         request: undefined,
         answer: '',
         draft: { ...d, question: '' },
-        history: [{ mode: q.mode, date: today, answer, applied, done: false }, ...history],
+        history: await record({
+          id: crypto.randomUUID(),
+          since,
+          targets: apply ? trackedTargets(chosen) : [],
+          mode: q.mode,
+          date: today,
+          answer,
+          applied,
+          done: false,
+        }),
       })
       select([])
       say(t('ai.saved'))
@@ -218,6 +371,64 @@ function Panel({ storage }: { storage: string }) {
         </button>
       </div>
       {message && <strong role="status">{message}</strong>}
+      {!q && (
+        <details className="card" open={!mode && d.mode === 'weekly'}>
+          <summary>
+            <b>{t('ai.local')}</b>
+          </summary>
+          <small className="muted">{t('ai.compare')}</small>
+          <div className="ai-readiness">
+            {(['workouts', 'sets', 'minutes', 'aerobicMinutes'] as const).map((k) => (
+              <div key={k}>
+                <small>{t(`ai.${k}`)}</small>
+                <div>
+                  <b>{insights.week[k]}</b> ({insights.week[k] > insights.previous[k] ? '+' : ''}
+                  {insights.week[k] - insights.previous[k]})
+                </div>
+              </div>
+            ))}
+          </div>
+          {insights.plateaus.length > 0 && <p>{t('ai.plateau')}</p>}
+          {insights.plateaus.map((x) => (
+            <button
+              key={x.id}
+              className="btn"
+              onClick={() => edit({ mode: 'exercise', target: x.id, days: 90 })}
+            >
+              {x.name} · {x.count} →
+            </button>
+          ))}
+          {!!insights.progression.length && (
+            <>
+              <h3>{t('ai.progression')}</h3>
+              <small>{t('ai.why')}</small>
+              {insights.progression.map((x) => (
+                <label key={x.item.id} className="row">
+                  <input
+                    type="checkbox"
+                    checked={picks.includes(x.item.id)}
+                    onChange={(e) =>
+                      pick(
+                        e.target.checked
+                          ? [...picks, x.item.id]
+                          : picks.filter((id) => id !== x.item.id),
+                      )
+                    }
+                  />
+                  {label(x)}
+                </label>
+              ))}
+              <button
+                className="btn"
+                disabled={busy || !insights.progression.some((x) => picks.includes(x.item.id))}
+                onClick={() => void advance()}
+              >
+                {t('ai.apply')}
+              </button>
+            </>
+          )}
+        </details>
+      )}
       {!q ? (
         <section className="card stack">
           <label>
@@ -262,7 +473,21 @@ function Panel({ storage }: { storage: string }) {
               <input
                 className="input"
                 value={d[k]}
-                onChange={(e) => edit({ [k]: e.target.value })}
+                onChange={(e) => {
+                  if (cloud) editProfile({ goal: d.goal, limits: d.limits, [k]: e.target.value })
+                  edit({ [k]: e.target.value })
+                }}
+                onBlur={() => {
+                  if (cloud && profileEdit) {
+                    const value = profileEdit
+                    void s
+                      .saveAiEntry('profile', value)
+                      .then(() =>
+                        editProfile((current) => (current === value ? undefined : current)),
+                      )
+                      .catch(() => say(t('ai.failed')))
+                  }
+                }}
               />
             </label>
           ))}
@@ -316,6 +541,12 @@ function Panel({ storage }: { storage: string }) {
               onChange={(e) => edit({ question: e.target.value })}
             />
           </label>
+          {!!history.length && (
+            <label className="row">
+              <input type="checkbox" checked={memory} onChange={(e) => include(e.target.checked)} />
+              {t('ai.memory')}
+            </label>
+          )}
           <small className="muted">{t('ai.privacy')}</small>
         </section>
       ) : (
@@ -433,6 +664,20 @@ function Panel({ storage }: { storage: string }) {
           </details>
         </>
       )}
+      {!q && (
+        <section className="card">
+          <small>{t('ai.syncHint')}</small>
+          <label className="row">
+            <input
+              type="checkbox"
+              disabled={busy}
+              checked={!!cloud}
+              onChange={() => void toggleSync()}
+            />
+            {t('ai.sync')}
+          </label>
+        </section>
+      )}
       {history.length > 0 && <h2>{t('ai.history')}</h2>}
       {history.map((h, i) => (
         <details className="card" key={history.length - i}>
@@ -440,25 +685,21 @@ function Panel({ storage }: { storage: string }) {
             {h.date} · {t(`ai.${h.mode}`)} {h.done ? '✓' : ''}
           </summary>
           <p>{h.answer}</p>
+          {!!h.targets?.length && (
+            <strong>
+              {t('ai.tracked')} · {tracked(h).met}/{h.targets.length}
+            </strong>
+          )}
           {h.applied.length > 0 && (
             <p>
               {t('ai.applied')} · {h.applied.join('\n')}
             </p>
           )}
           <label className="row">
-            <input
-              type="checkbox"
-              checked={h.done}
-              onChange={() =>
-                update({ history: history.map((x) => (h === x ? { ...x, done: !x.done } : x)) })
-              }
-            />
+            <input type="checkbox" checked={h.done} onChange={() => void changeReview(h)} />
             {t('ai.done')}
           </label>
-          <button
-            className="btn"
-            onClick={() => update({ history: history.filter((x) => x !== h) })}
-          >
+          <button className="btn" onClick={() => void changeReview(h, true)}>
             {t('ai.remove')}
           </button>
         </details>

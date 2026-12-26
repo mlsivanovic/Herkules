@@ -1,3 +1,4 @@
+import { capabilitiesFor } from '../lib/capabilities'
 import { SessionHeartRate } from '../components/HeartRateMetrics'
 // Session history detail: review a completed (or active) workout and edit it
 // afterwards — edits touch only this session's snapshot, never the routine.
@@ -111,6 +112,11 @@ export function HistoryDetail() {
         </div>
       </div>
       <p className="muted">{t('history.reviewHint')}</p>
+      {session.status==='completed' && !editing && !notesDirty && capabilitiesFor(store.profile).canImportExport && (
+        <button type="button" className="btn" onClick={() => void navigate('/ai', { state: { mode: 'session', target: session.id } })}>
+          {t('ai.analyze')}
+        </button>
+      )}
       <SessionHeartRate session={session} />
 
       {session && diagnoseSessionDuration(session).unusuallyLong ? (

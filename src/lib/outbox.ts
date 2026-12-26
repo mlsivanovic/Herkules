@@ -25,6 +25,7 @@ const UPSERT_ORDER: SyncTable[] = [
   'aerobic_activities',
   // Last, so a project without this migration yet never blocks other tables.
   'session_heart_rate',
+  'ai_entries',
 ]
 
 /** Children before parents so deletes never violate FKs. */

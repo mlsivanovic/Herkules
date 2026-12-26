@@ -5,10 +5,11 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import { resolveAerobicGoalMinutes } from './aerobicGoal'
 import type { HeartRateSample } from './heartRate'
-import { collapseOps, uniqueOpCount } from './outbox'
+import { collapseOps, opRowId, uniqueOpCount } from './outbox'
 import { sortByPosition } from './reorder'
 import type {
   AerobicActivityRow,
+  AiEntryRow,
   BodyMeasureRow,
   BodyWeightRow,
   ExerciseRow,
@@ -64,13 +65,14 @@ interface HerkulesDB extends DBSchema {
   bodyWeights: { key: string; value: DirtyRow }
   bodyMeasures: { key: string; value: DirtyRow }
   checkins: { key: string; value: DirtyRow }
+  aiEntries: { key: string; value: AiEntryRow }
   aerobicActivities: { key: string; value: DirtyRow }
   sessionComments: { key: string; value: DirtyRow }
   outbox: { key: number; value: OutboxOp & { seq: number }; autoIncrement: true }
 }
 
 const DB_NAME = 'herkules'
-const DB_VERSION = 10
+const DB_VERSION = 11
 
 let dbPromise: Promise<IDBPDatabase<HerkulesDB>> | null = null
 
@@ -78,6 +80,7 @@ export function getDb(): Promise<IDBPDatabase<HerkulesDB>> {
   if (!dbPromise) {
     dbPromise = openDB<HerkulesDB>(DB_NAME, DB_VERSION, {
       upgrade(db, oldVersion) {
+        if (oldVersion < 11) db.createObjectStore('aiEntries', { keyPath: 'id' })
         if (oldVersion < 10) {
           db.createObjectStore('heartRate', { autoIncrement: true }).createIndex('sessionId', 'sessionId')
         }
@@ -157,6 +160,7 @@ export async function readAll(): Promise<{
   bodyWeights: BodyWeightRow[]
   bodyMeasures: BodyMeasureRow[]
   checkins: TendonCheckinRow[]
+  aiEntries: AiEntryRow[]
   aerobicActivities: AerobicActivityRow[]
   sessionComments: SessionCommentRow[]
 }> {
@@ -174,6 +178,7 @@ export async function readAll(): Promise<{
     bodyWeights,
     bodyMeasures,
     checkins,
+    aiEntries,
     aerobicActivities,
     sessionComments,
   ] = await Promise.all([
@@ -189,6 +194,7 @@ export async function readAll(): Promise<{
     db.getAll('bodyWeights'),
     db.getAll('bodyMeasures'),
     db.getAll('checkins'),
+    db.getAll('aiEntries'),
     db.getAll('aerobicActivities'),
     db.getAll('sessionComments'),
   ])
@@ -206,6 +212,7 @@ export async function readAll(): Promise<{
     bodyWeights: pick(bodyWeights),
     bodyMeasures: pick(bodyMeasures),
     checkins: pick(checkins),
+    aiEntries,
     aerobicActivities: pick(aerobicActivities),
     sessionComments: pick(sessionComments),
   }
@@ -518,6 +525,7 @@ export async function wipeLocalData(): Promise<void> {
   const stores = [
     'meta',
     'heartRate',
+    'aiEntries',
     'profiles',
     'exercises',
     'plans',
@@ -606,4 +614,32 @@ export async function readHeartRateBySession(): Promise<Map<string, HeartRateSam
   }
   for (const list of grouped.values()) list.sort((a, b) => a.at - b.at)
   return grouped
+}
+
+// Keep writes and queued operations atomic, including deletes made during a pull.
+export async function writeAiEntry(id: string, row?: AiEntryRow): Promise<void> {
+  const tx = (await getDb()).transaction(['aiEntries', 'outbox'], 'readwrite')
+  const entries = tx.objectStore('aiEntries')
+  const op: OutboxOp = row
+    ? { table: 'ai_entries', kind: 'upsert', row: { ...row } }
+    : { table: 'ai_entries', kind: 'delete', id }
+  if (row) await entries.put(row)
+  else await entries.delete(id)
+  await tx.objectStore('outbox').add(op as OutboxOp & { seq: number })
+  await tx.done
+}
+
+export async function reconcileAiEntries(rows: AiEntryRow[]): Promise<void> {
+  const tx = (await getDb()).transaction(['aiEntries', 'outbox'], 'readwrite')
+  const entries = tx.objectStore('aiEntries')
+  const ops = await tx.objectStore('outbox').getAll()
+  const pending = new Set(ops.filter((op) => op.table === 'ai_entries').map(opRowId))
+  const remote = new Set(rows.map((row) => row.id))
+  for (const id of await entries.getAllKeys()) {
+    if (!pending.has(id) && !remote.has(id)) await entries.delete(id)
+  }
+  for (const row of rows) {
+    if (!pending.has(row.id)) await entries.put(row)
+  }
+  await tx.done
 }

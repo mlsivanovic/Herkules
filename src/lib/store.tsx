@@ -16,6 +16,7 @@ import {
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type {
   AerobicActivityRow,
+  AiEntryRow,
   CoachInviteRow,
   ExerciseRow,
   OutboxOp,
@@ -44,6 +45,8 @@ import { clearAllWorkoutUi, clearSessionWorkoutUi } from './workoutUiState'
 import { useAuth } from './auth'
 import {
   appendOps,
+  reconcileAiEntries,
+  writeAiEntry,
   clearDirtyFlags,
   clearProfileDirty,
   getMeta,
@@ -71,7 +74,7 @@ import { heartRateRow, planHeartRateSync, samplesFromRow, type HeartRateSample }
 import { matchExercise, parseWorkoutCsv, serializeWorkoutCsv, type ParsedWorkoutImport } from './csv'
 import { parseExternalCsv } from './importExternal'
 import { parseBackup, serializeBackup } from './backup'
-import { parseRoutines, planRoutineImport, serializeRoutines } from './routinesIo'
+import { isUuid, parseRoutines, planRoutineImport, serializeRoutines } from './routinesIo'
 import { t } from './i18n'
 import { assertCapability, capabilitiesFor, isLightAccount } from './capabilities'
 import {
@@ -302,6 +305,7 @@ export interface StoreData {
   bodyWeights: BodyWeightRow[]
   bodyMeasures: BodyMeasureRow[]
   checkins: TendonCheckinRow[]
+  aiEntries: AiEntryRow[]
   aerobicActivities: AerobicActivityRow[]
   sessionComments: SessionCommentRow[]
   coachRoster: CoachRosterEntry[] | null
@@ -313,6 +317,8 @@ export interface StoreData {
 }
 
 export interface StoreActions {
+  saveAiEntry(kind: AiEntryRow['kind'], payload: Record<string, unknown>, id?: string): Promise<void>
+  deleteAiEntry(id: string): Promise<void>
   applyCoach(changes: Change[], program?: Program): Promise<void>
   syncNow(): Promise<void>
   refreshIfOnline(): void
@@ -557,6 +563,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     bodyWeights: [] as BodyWeightRow[],
     bodyMeasures: [] as BodyMeasureRow[],
     checkins: [] as TendonCheckinRow[],
+    aiEntries: [] as AiEntryRow[],
     aerobicActivities: [] as AerobicActivityRow[],
     sessionComments: [] as SessionCommentRow[],
     coachRoster: null as CoachRosterEntry[] | null,
@@ -610,6 +617,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         reconcileStore('bodyWeights', snapshot.bodyWeights),
         reconcileStore('bodyMeasures', snapshot.bodyMeasures),
         reconcileStore('checkins', snapshot.checkins),
+        snapshot.aiEntries && reconcileAiEntries(snapshot.aiEntries),
         reconcileStore('aerobicActivities', snapshot.aerobicActivities),
         reconcileStore('sessionComments', snapshot.sessionComments),
       ])
@@ -676,6 +684,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         bodyWeights: [],
         bodyMeasures: [],
         checkins: [],
+        aiEntries: [],
         aerobicActivities: [],
         pending: 0,
         pendingByTable: [],
@@ -1763,6 +1772,35 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
 
       // ------------------------------------------------------------ sessions
+
+      async saveAiEntry(kind, payload, id) {
+        const owner = userIdRef.current
+        await enqueueCommit(async () => {
+          const profile = await readProfile()
+          if (!owner || profile?.id !== owner || !capabilitiesFor(profile).canImportExport) {
+            throw new Error(t('errors.lightNoImportExport'))
+          }
+          const key = kind === 'profile' ? owner : id ?? newId()
+          if (!isUuid(key) || (kind === 'review' && key === owner)) throw new Error(t('ai.invalid'))
+          await writeAiEntry(key, { id: key, owner_id: owner, kind, payload, updated_at: nowIso() })
+          await reloadFromDb()
+          scheduleDebouncedSync()
+        })
+      },
+
+      async deleteAiEntry(id) {
+        const owner = userIdRef.current
+        await enqueueCommit(async () => {
+          const profile = await readProfile()
+          if (!owner || profile?.id !== owner || !capabilitiesFor(profile).canImportExport) {
+            throw new Error(t('errors.lightNoImportExport'))
+          }
+          if (!isUuid(id)) throw new Error(t('ai.invalid'))
+          await writeAiEntry(id)
+          await reloadFromDb()
+          scheduleDebouncedSync()
+        })
+      },
 
       async applyCoach(changes, program) {
         const owner = await readProfile()

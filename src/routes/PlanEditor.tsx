@@ -1,3 +1,4 @@
+import { capabilitiesFor } from '../lib/capabilities'
 // Training plan editor: name, notes, ordered routines, rotation scheduler.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -156,6 +157,11 @@ export function PlanEditor() {
         <h1>{isNew ? t('editor.newPlanTitle') : t('editor.editPlanTitle')}</h1>
       </div>
 
+      {plan && name===plan.name && notes===(plan.notes??"") && capabilitiesFor(store.profile).canImportExport && (
+        <button type="button" className="btn" onClick={() => void navigate('/ai', { state: { mode: 'review', target: plan.id } })}>
+          {t('ai.review')}
+        </button>
+      )}
       <div className="field">
         <label htmlFor="plan-name">{t('editor.nameLabel')}</label>
         <input

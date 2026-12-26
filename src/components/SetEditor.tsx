@@ -144,6 +144,7 @@ export function SetEditor({
   units,
   readonly,
   bodyweightLoad,
+  weightPerImplement,
   exerciseName = '',
   active = false,
   suggestion,
@@ -162,6 +163,7 @@ export function SetEditor({
   readonly?: boolean
   /** Pull-ups / dips: empty load means bodyweight, a number is extra kg. */
   bodyweightLoad?: boolean
+  weightPerImplement?: boolean
   exerciseName?: string
   active?: boolean
   suggestion?: SetSuggestion
@@ -190,6 +192,11 @@ export function SetEditor({
   const seenVersion = useRef(draftVersion)
   const revealedRef = useRef(false)
   const unit = weightUnitLabel(units)
+  const perImplement = weightPerImplement && !treatEmptyAsBw
+  const weightLabel = perImplement ? t('set.weightEach', { unit }) : unit
+  const weightDescription = perImplement
+    ? t('set.weightEachIn', { unit })
+    : t('set.weightIn', { unit })
 
   // Previous load stays out of the square until the field is focused, then it
   // fills every empty metric so one tap prepares kg and reps together.
@@ -350,11 +357,12 @@ export function SetEditor({
           ) : null}
           {measurementHasWeight(measurement) && !(draft.bodyweight && !treatEmptyAsBw) ? (
             <SquareField
-              label={treatEmptyAsBw ? t('set.bodyweight') : unit}
+              label={treatEmptyAsBw ? t('set.bodyweight') : weightLabel}
               value={draft.weight}
               placeholder={showPlaceholder ? (suggestion?.weight ?? '') : ''}
               inputMode="decimal"
-              ariaLabel={treatEmptyAsBw ? t('set.addedLoad', { unit }) : t('set.weightIn', { unit })}
+              ariaLabel={treatEmptyAsBw ? t('set.addedLoad', { unit }) : weightDescription}
+              title={perImplement ? weightDescription : undefined}
               disabled={readonly || busy}
               onFocus={revealSuggestion}
               onChange={(weight) => update({ weight })}
@@ -482,6 +490,7 @@ function SquareField({
   value,
   placeholder,
   ariaLabel,
+  title,
   inputMode,
   disabled,
   onFocus,
@@ -491,6 +500,7 @@ function SquareField({
   value: string
   placeholder?: string
   ariaLabel: string
+  title?: string
   inputMode: 'decimal' | 'numeric'
   disabled?: boolean
   onFocus(): void
@@ -499,7 +509,7 @@ function SquareField({
   const filled = value.trim() !== ''
   const hasPlaceholder = !filled && Boolean(placeholder)
   return (
-    <label className={`set-square${filled ? ' is-filled' : ''}${hasPlaceholder ? ' has-placeholder' : ''}`}>
+    <label className={`set-square${filled ? ' is-filled' : ''}${hasPlaceholder ? ' has-placeholder' : ''}`} title={title}>
       <input
         className="input input--cell"
         type="text"

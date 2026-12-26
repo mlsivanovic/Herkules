@@ -306,6 +306,9 @@ export function WorkoutLogger({
 
   const shownName = exercise ? displaySnapshotName(exercise.name_snapshot, exercise.exercise_id) : ''
   const catalog = exercise?.exercise_id ? store.exercises.find((row) => row.id === exercise.exercise_id) : null
+  const weightPerImplement = catalog?.equipment.some((tag) =>
+    /^(dumbbells?|kettlebells?|bučic[ae]|girj[ae])$/i.test(tag.trim()),
+  )
   const video = catalog ? formVideoUrl(catalog.name) : exercise ? formVideoUrl(exercise.name_snapshot) : null
   const visibleSets = exercise
     ? exercise.sets.length <= MANY_SETS || showAll
@@ -501,6 +504,7 @@ export function WorkoutLogger({
                   measurement={exercise.measurement_snapshot}
                   units={units}
                   bodyweightLoad={isBodyweightLoadExercise({ id: exercise.exercise_id, name: exercise.name_snapshot })}
+                  weightPerImplement={weightPerImplement}
                   exerciseName={shownName}
                   active={row.id === focus?.setId}
                   suggestion={suggestionFor(exercise, row)}

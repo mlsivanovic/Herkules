@@ -811,6 +811,8 @@ export const sr: Messages = {
     addedLoad: 'Dodatno opterećenje u {unit}',
     completed: 'Završeno',
     weightIn: 'Težina u {unit}',
+    weightEach: '{unit}/kom',
+    weightEachIn: 'Težina jedne bučice ili jednog kettlebella u {unit}',
     repetitions: 'Ponavljanja',
     durationAria: 'Trajanje (mm:ss ili h:mm:ss)',
     distanceIn: 'Distanca u {unit}',

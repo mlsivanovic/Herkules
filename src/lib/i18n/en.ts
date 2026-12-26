@@ -810,6 +810,8 @@ export const en = {
     addedLoad: 'Added load in {unit}',
     completed: 'Completed',
     weightIn: 'Weight in {unit}',
+    weightEach: '{unit} each',
+    weightEachIn: 'Weight of one dumbbell or kettlebell in {unit}',
     repetitions: 'Repetitions',
     durationAria: 'Duration (mm:ss or h:mm:ss)',
     distanceIn: 'Distance in {unit}',
